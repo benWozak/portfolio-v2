@@ -12,6 +12,7 @@ type ActiveEffect = Exclude<BackgroundEffect, "off">;
 // Each effect is its own chunk, so only the selected one is ever downloaded.
 const EFFECTS: Record<ActiveEffect, () => Promise<EffectFactory>> = {
   circuit: () => import("./effects/circuit").then((module) => module.createCircuit),
+  source: () => import("./effects/source").then((module) => module.createSource),
 };
 
 /** How long to wait for an idle moment in browsers without requestIdleCallback. */

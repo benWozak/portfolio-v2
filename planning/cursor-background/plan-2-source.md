@@ -41,7 +41,7 @@
 
 Background: the root layout puts the class from `next/font` on `<body>`, which defines the CSS variable `--font-geist-mono` (a quoted, hashed family name plus its fallback face). A canvas can only draw with a web font that has finished loading, and nothing else on the page may have used the mono font yet, so it has to be loaded explicitly.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/components/background/fonts.test.ts`:
 
@@ -102,12 +102,12 @@ describe('loadMonoFont', () => {
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/components/background/fonts.test.ts`
 Expected: FAIL. Cannot resolve `@/components/background/fonts`.
 
-- [ ] **Step 3: Create `src/components/background/fonts.ts`**
+- [x] **Step 3: Create `src/components/background/fonts.ts`**
 
 ```ts
 // The site's monospace font (Geist Mono) for text drawn into canvas textures.
@@ -136,7 +136,7 @@ export function loadMonoFont(weight: number): Promise<void> {
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/components/background/fonts.test.ts`
 Expected: PASS, 5 tests.
@@ -151,7 +151,7 @@ Expected: PASS, 5 tests.
 
 The lines are a curated snippet (the site's own Hero and Home components, trimmed), the same as the prototype. They are not read from the real files.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/components/background/effects/sourceText.test.ts`:
 
@@ -204,12 +204,12 @@ describe('SOURCE_LINES', () => {
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/components/background/effects/sourceText.test.ts`
 Expected: FAIL. Cannot resolve `@/components/background/effects/sourceText`.
 
-- [ ] **Step 3: Create `src/components/background/effects/sourceText.ts`**
+- [x] **Step 3: Create `src/components/background/effects/sourceText.ts`**
 
 ```ts
 // The code that Source reveal uncovers: a curated snippet of this site's own
@@ -291,7 +291,7 @@ export function tokenize(line: string): Token[] {
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/components/background/effects/sourceText.test.ts`
 Expected: PASS, 7 tests.
@@ -303,7 +303,7 @@ Expected: PASS, 7 tests.
 **Files:**
 - Modify: `src/components/background/palette.ts` (append)
 
-- [ ] **Step 1: Append to `src/components/background/palette.ts`**
+- [x] **Step 1: Append to `src/components/background/palette.ts`**
 
 ```ts
 
@@ -327,7 +327,7 @@ export const SOURCE_COLORS: Record<Theme, { plain: string; keyword: string; stri
 
 No unit test: the file is a shader plus Canvas 2D drawing, which jsdom cannot run. It is verified in a real browser in Task 6. The shader is the prototype's `showSource`, unchanged.
 
-- [ ] **Step 1: Create `src/components/background/effects/source.ts`**
+- [x] **Step 1: Create `src/components/background/effects/source.ts`**
 
 ```ts
 // Source reveal: a viewport-sized texture of syntax-coloured code sits under
@@ -455,7 +455,7 @@ export const createSource: EffectFactory = (initial) => {
 };
 ```
 
-- [ ] **Step 2: Type-check**
+- [x] **Step 2: Type-check**
 
 Run: `rm -rf .next && npx tsc --noEmit`
 Expected: no errors.
@@ -468,7 +468,7 @@ Expected: no errors.
 - Modify: `src/lib/site.ts`
 - Modify: `src/components/background/CursorBackground.tsx`
 
-- [ ] **Step 1: Extend the setting in `src/lib/site.ts`**
+- [x] **Step 1: Extend the setting in `src/lib/site.ts`**
 
 Replace:
 
@@ -484,12 +484,12 @@ export type BackgroundEffect = "circuit" | "source" | "off";
 export const BACKGROUND_EFFECT: BackgroundEffect = "source";
 ```
 
-- [ ] **Step 2: Confirm the type system now demands a loader**
+- [x] **Step 2: Confirm the type system now demands a loader**
 
 Run: `rm -rf .next && npx tsc --noEmit`
 Expected: FAIL with an error in `src/components/background/CursorBackground.tsx` saying property `source` is missing in the `EFFECTS` record. This is the check that an effect cannot be selectable without being loadable.
 
-- [ ] **Step 3: Register the loader in `src/components/background/CursorBackground.tsx`**
+- [x] **Step 3: Register the loader in `src/components/background/CursorBackground.tsx`**
 
 Replace:
 
@@ -508,7 +508,7 @@ const EFFECTS: Record<ActiveEffect, () => Promise<EffectFactory>> = {
 };
 ```
 
-- [ ] **Step 4: Type-check and run the whole suite**
+- [x] **Step 4: Type-check and run the whole suite**
 
 ```bash
 rm -rf .next && npx tsc --noEmit
@@ -523,12 +523,12 @@ Expected: no type errors; all tests pass, including the 12 new ones from Tasks 1
 
 **Files:** none changed, unless the check finds a defect.
 
-- [ ] **Step 1: Start the dev server**
+- [x] **Step 1: Start the dev server**
 
 Run in the background: `npm run dev`
 Wait until it prints the local URL (`http://localhost:3000`).
 
-- [ ] **Step 2: Take screenshots of the site and of the prototype, in both themes**
+- [x] **Step 2: Take screenshots of the site and of the prototype, in both themes**
 
 ```bash
 mkdir -p "$TMPDIR/fx-shots"
@@ -540,7 +540,7 @@ node planning/cursor-background/shoot.mjs "file://$PWD/planning/cursor-backgroun
 
 Expected output for the two site runs: `dark: engine started (canvas 1440px wide)` and `light: engine started (canvas 1440px wide)`.
 
-- [ ] **Step 3: Compare, using the Read tool on the PNG files**
+- [x] **Step 3: Compare, using the Read tool on the PNG files**
 
 For each theme, open `source-<theme>-moving.png` and `proto-source-<theme>-moving.png` and confirm all of the following in the site screenshot:
 
@@ -551,17 +551,17 @@ For each theme, open `source-<theme>-moving.png` and `proto-source-<theme>-movin
 5. The text is in Geist Mono (compare letterforms with any `font-mono` text on the site), not a serif or proportional fallback.
 6. `source-<theme>-after4000.png` shows no code at all.
 
-- [ ] **Step 4: Check that a theme change recolours the code**
+- [x] **Step 4: Check that a theme change recolours the code**
 
 Open `http://localhost:3000` in a normal browser, move the cursor to reveal code, switch the theme with the header toggle, and move the cursor again. Expected: the code is drawn in the new theme's colours. If no interactive browser is available, say so in the hand-off so the owner checks it.
 
-- [ ] **Step 5: Stop the dev server**
+- [x] **Step 5: Stop the dev server**
 
 ---
 
 ### Task 7: Gate and checkpoint
 
-- [ ] **Step 1: Run the full gate**
+- [x] **Step 1: Run the full gate**
 
 ```bash
 npm run lint
@@ -572,7 +572,7 @@ npm run build
 
 Expected: each command exits 0.
 
-- [ ] **Step 2: Hand off to the owner and STOP**
+- [x] **Step 2: Hand off to the owner and STOP**
 
 Report to the owner, in this shape:
 

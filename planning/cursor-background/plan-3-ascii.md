@@ -38,7 +38,7 @@
 **Files:**
 - Modify: `src/components/background/palette.ts` (append)
 
-- [ ] **Step 1: Append to `src/components/background/palette.ts`**
+- [x] **Step 1: Append to `src/components/background/palette.ts`**
 
 ```ts
 
@@ -64,7 +64,7 @@ This is the standard "stable fluids" method on the GPU. Each frame: measure how 
 
 The dye texture holds two densities: red is neutral ink, green is warm ink.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/components/background/fluid.test.ts`:
 
@@ -119,12 +119,12 @@ describe('inkSplats', () => {
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/components/background/fluid.test.ts`
 Expected: FAIL. Cannot resolve `@/components/background/fluid`.
 
-- [ ] **Step 3: Create `src/components/background/fluid.ts`**
+- [x] **Step 3: Create `src/components/background/fluid.ts`**
 
 ```ts
 // A 2D fluid simulation on the GPU (the "stable fluids" method): a velocity
@@ -385,7 +385,7 @@ export function createFluid(gfx: Gfx, config: FluidConfig, width: number, height
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/components/background/fluid.test.ts`
 Expected: PASS, 5 tests.
@@ -399,7 +399,7 @@ Expected: PASS, 5 tests.
 
 No unit test: the file is a shader plus Canvas 2D drawing, which jsdom cannot run. It is verified in a real browser in Task 5. The shader is the prototype's `showAscii`, unchanged.
 
-- [ ] **Step 1: Create `src/components/background/effects/ascii.ts`**
+- [x] **Step 1: Create `src/components/background/effects/ascii.ts`**
 
 ```ts
 // ASCII ink: a fluid simulation drawn as a grid of code characters. Each
@@ -510,7 +510,7 @@ export const createAscii: EffectFactory = (initial) => {
 };
 ```
 
-- [ ] **Step 2: Type-check**
+- [x] **Step 2: Type-check**
 
 Run: `rm -rf .next && npx tsc --noEmit`
 Expected: no errors.
@@ -523,7 +523,7 @@ Expected: no errors.
 - Modify: `src/lib/site.ts`
 - Modify: `src/components/background/CursorBackground.tsx`
 
-- [ ] **Step 1: Extend the setting in `src/lib/site.ts`**
+- [x] **Step 1: Extend the setting in `src/lib/site.ts`**
 
 Replace:
 
@@ -539,7 +539,7 @@ export type BackgroundEffect = "circuit" | "source" | "ascii" | "off";
 export const BACKGROUND_EFFECT: BackgroundEffect = "ascii";
 ```
 
-- [ ] **Step 2: Register the loader in `src/components/background/CursorBackground.tsx`**
+- [x] **Step 2: Register the loader in `src/components/background/CursorBackground.tsx`**
 
 Replace:
 
@@ -560,7 +560,7 @@ const EFFECTS: Record<ActiveEffect, () => Promise<EffectFactory>> = {
 };
 ```
 
-- [ ] **Step 3: Type-check and run the whole suite**
+- [x] **Step 3: Type-check and run the whole suite**
 
 ```bash
 rm -rf .next && npx tsc --noEmit
@@ -575,12 +575,12 @@ Expected: no type errors; all tests pass, including the 5 new ones from Task 2.
 
 **Files:** none changed, unless the check finds a defect.
 
-- [ ] **Step 1: Start the dev server**
+- [x] **Step 1: Start the dev server**
 
 Run in the background: `npm run dev`
 Wait until it prints the local URL (`http://localhost:3000`).
 
-- [ ] **Step 2: Take screenshots of the site and of the prototype, in both themes**
+- [x] **Step 2: Take screenshots of the site and of the prototype, in both themes**
 
 ```bash
 mkdir -p "$TMPDIR/fx-shots"
@@ -592,7 +592,7 @@ node planning/cursor-background/shoot.mjs "file://$PWD/planning/cursor-backgroun
 
 Expected output for the two site runs: `dark: engine started (canvas 1440px wide)` and `light: engine started (canvas 1440px wide)`.
 
-- [ ] **Step 3: Compare, using the Read tool on the PNG files**
+- [x] **Step 3: Compare, using the Read tool on the PNG files**
 
 For each theme, open `ascii-<theme>-end.png` and `proto-ascii-<theme>-end.png` and confirm all of the following in the site screenshot:
 
@@ -602,7 +602,7 @@ For each theme, open `ascii-<theme>-end.png` and `proto-ascii-<theme>-end.png` a
 4. The characters are behind the hero heading, buttons and header.
 5. `ascii-<theme>-after4000.png` shows the plume mostly faded. (This effect settles in about 8 seconds, so a few faint characters at 4 seconds are expected.)
 
-- [ ] **Step 4: Confirm the two earlier effects still work**
+- [x] **Step 4: Confirm the two earlier effects still work**
 
 Temporarily set `BACKGROUND_EFFECT` in `src/lib/site.ts` to `"circuit"`, run one screenshot, then `"source"`, run one screenshot, then set it back to `"ascii"`:
 
@@ -613,7 +613,7 @@ node planning/cursor-background/shoot.mjs "http://localhost:3000/" "$TMPDIR/fx-s
 
 Open both `-moving.png` files. Expected: traces in the first, code in the second. Then confirm `src/lib/site.ts` says `"ascii"` again.
 
-- [ ] **Step 5: Stop the dev server**
+- [x] **Step 5: Stop the dev server**
 
 ---
 
@@ -622,7 +622,7 @@ Open both `-moving.png` files. Expected: traces in the first, code in the second
 **Files:**
 - Modify: `CLAUDE.md`
 
-- [ ] **Step 1: Add a Conventions entry**
+- [x] **Step 1: Add a Conventions entry**
 
 In `CLAUDE.md`, in the `## Conventions` list, add this bullet directly after the bullet that starts with `- Globe pins`:
 
@@ -634,7 +634,7 @@ In `CLAUDE.md`, in the `## Conventions` list, add this bullet directly after the
 
 ### Task 7: Gate and checkpoint
 
-- [ ] **Step 1: Run the full gate**
+- [x] **Step 1: Run the full gate**
 
 ```bash
 npm run lint
@@ -645,7 +645,7 @@ npm run build
 
 Expected: each command exits 0.
 
-- [ ] **Step 2: Hand off to the owner and STOP**
+- [x] **Step 2: Hand off to the owner and STOP**
 
 Report to the owner, in this shape:
 

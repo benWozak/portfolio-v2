@@ -25,3 +25,12 @@ export const SOURCE_COLORS: Record<Theme, { plain: string; keyword: string; stri
   dark: { plain: "#dfe7f0", keyword: "#ec6313", string: "#3bcebf" },
   light: { plain: "#2a3a4a", keyword: "#d95400", string: "#167a70" },
 };
+
+/**
+ * ASCII ink: the dye has two densities. `neutral` is the bulk of the ink (from
+ * --foreground, softened); `warm` is an occasional orange tint (from --primary).
+ */
+export const INK_COLORS: Record<Theme, { neutral: Rgb; warm: Rgb }> = {
+  dark: { neutral: [0.8, 0.86, 0.93], warm: [0.93, 0.39, 0.07] },
+  light: { neutral: [0.2, 0.27, 0.35], warm: [0.93, 0.36, 0.0] },
+};

@@ -13,6 +13,7 @@ type ActiveEffect = Exclude<BackgroundEffect, "off">;
 const EFFECTS: Record<ActiveEffect, () => Promise<EffectFactory>> = {
   circuit: () => import("./effects/circuit").then((module) => module.createCircuit),
   source: () => import("./effects/source").then((module) => module.createSource),
+  ascii: () => import("./effects/ascii").then((module) => module.createAscii),
 };
 
 /** How long to wait for an idle moment in browsers without requestIdleCallback. */

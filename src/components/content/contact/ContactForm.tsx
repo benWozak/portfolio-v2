@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import emailjs from "@emailjs/browser";
-import { Button } from "../../ui";
+import { Button } from "@/components/ui";
 
 export default function ContactForm() {
   const form = useRef<HTMLFormElement>(null);

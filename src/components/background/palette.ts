@@ -19,11 +19,15 @@ export const CIRCUIT_COLORS: Record<Theme, readonly [Rgb, Rgb]> = {
 /**
  * Source reveal: CSS colours for the code text, by token kind. Plain text is
  * from --foreground, keywords from --primary (orange), strings from
- * --secondary-500 (teal).
+ * --secondary-500 (teal); comments are plain text pulled towards the
+ * background.
  */
-export const SOURCE_COLORS: Record<Theme, { plain: string; keyword: string; string: string }> = {
-  dark: { plain: "#dfe7f0", keyword: "#ec6313", string: "#3bcebf" },
-  light: { plain: "#2a3a4a", keyword: "#d95400", string: "#167a70" },
+export const SOURCE_COLORS: Record<
+  Theme,
+  { plain: string; keyword: string; string: string; comment: string }
+> = {
+  dark: { plain: "#dfe7f0", keyword: "#ec6313", string: "#3bcebf", comment: "#8494a5" },
+  light: { plain: "#2a3a4a", keyword: "#d95400", string: "#167a70", comment: "#6f8092" },
 };
 
 /**

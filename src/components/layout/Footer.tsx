@@ -2,7 +2,7 @@
 
 // import { useState, useEffect } from "react";
 import Logo from "./Logo";
-import { LinkButton } from "../ui/LinkButton";
+import { LinkButton } from "@/components/ui/LinkButton";
 import { Socials } from "../content";
 import { useNavigation } from "@/utils/hooks";
 

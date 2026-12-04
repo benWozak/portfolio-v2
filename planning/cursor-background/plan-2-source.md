@@ -600,3 +600,16 @@ Do not commit. Do not start Stage 3 until the owner says so.
 - **Code competes with the copy.** Lower `GAIN` in `src/components/background/effects/source.ts` from `1` to `0.7`. The shader multiplies it by 0.5, so the code's peak opacity goes from 50% to 35%.
 - **Reveal area too large or too small.** Change `radius` in `HEAT` in the same file (0.0075 is the prototype's value; it is in squared uv units, so 0.005 is roughly 20% narrower).
 - **Lingers too long.** Raise `cool` in `HEAT` (higher fades faster).
+
+---
+
+## Follow-up 2026-12-03: more code to uncover
+
+Asked for by the owner after Stage 3, built outside the task list above. Committed together with this note and merged to `main` at the owner's request.
+
+- **More code.** `SOURCE_LINES` in `effects/sourceText.ts` grew from 46 lines (Hero and Home) to 346: nine excerpts of the site's own source, each under a `// src/...` comment naming its file. A test checks that every named file exists. The excerpts are still curated, not read from the files; every line must fit in 51 characters.
+- **Columns flow.** The columns used to repeat the one snippet, each starting 17 lines further in. Now `sourceLine(row, column, rows)` runs the code down the first column and on into the next, so nothing repeats until all 346 lines are used (about 7 columns at 900px tall). `COLUMN_OFFSET` is gone.
+- **Comments.** A whole-line `//` comment is one token of the new kind `comment`, drawn in a dimmer colour (`SOURCE_COLORS` in `palette.ts`). The keyword list also gained `let`, `if`, `else`, `for`, `of`, `new`, `try`, `catch`, `null`, `true` and `false`.
+- **Not changed:** how much the cursor uncovers. That is `HEAT` in `effects/source.ts` (`radius` for the width of the trail, `cool` for how fast it closes) and `GAIN` for strength.
+- **Alias.** The five relative imports of `src/components/ui` (`../ui`, `../../ui`) now use the existing `@/components/ui` alias, and so does the Hero excerpt. No new alias was added to `tsconfig.json`.
+

@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { Sun, Moon, Laptop } from "lucide-react";
-import { Dropdown } from "../ui";
+import { Dropdown } from "@/components/ui";
 import { useHydrated } from "@/utils/hooks/useHydrated";
 
 export function ThemeToggle() {

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "motion/react";
-import { CTAButton } from "../../ui";
+import { CTAButton } from "@/components/ui";
 import { itemVariants } from "../section/AnimatedSection";
 import { TechOrbit } from "./TechOrbit";
 

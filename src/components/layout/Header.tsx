@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Logo from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { LinkButton } from "../ui/LinkButton";
+import { LinkButton } from "@/components/ui/LinkButton";
 import { useNavigation } from "@/utils/hooks";
 import { usePathname } from "next/navigation";
 import { Socials } from "../content";

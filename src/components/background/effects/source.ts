@@ -7,7 +7,7 @@ import type { Texture } from "../gl";
 import { createHeatField } from "../heat";
 import { SOURCE_COLORS } from "../palette";
 import type { EffectContext, EffectFactory } from "../types";
-import { SOURCE_LINES, tokenize } from "./sourceText";
+import { sourceLine, tokenize } from "./sourceText";
 
 const SHOW = `uniform sampler2D uT, uC; uniform vec2 cell, res; uniform float gain;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -24,10 +24,8 @@ const GAIN = 1;
 /** Text metrics in CSS pixels. */
 const FONT_SIZE = 12;
 const LINE_HEIGHT = 20;
-/** Width of one column of code, in characters. The snippet repeats in columns across the viewport. */
+/** Width of one column of code, in characters. The code flows down one column and on into the next. */
 const COLUMN_CHARS = 54;
-/** Each column starts this many lines further into the snippet, so neighbours differ. */
-const COLUMN_OFFSET = 17;
 
 interface CodeImage {
   canvas: HTMLCanvasElement;
@@ -52,9 +50,8 @@ function drawCode(context: EffectContext, font: string): CodeImage {
 
   for (let column = 0; column * COLUMN_CHARS * charWidth < canvas.width; column++) {
     for (let row = 0; row < rows; row++) {
-      const line = SOURCE_LINES[(row + column * COLUMN_OFFSET) % SOURCE_LINES.length];
       let offset = 0;
-      for (const token of tokenize(line)) {
+      for (const token of tokenize(sourceLine(row, column, rows))) {
         // Leave a gutter between columns: drop anything that would run into it.
         if (offset + token.text.length <= COLUMN_CHARS - 3) {
           pen.fillStyle = colors[token.kind];

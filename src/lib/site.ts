@@ -12,3 +12,8 @@ export const SITE_IMAGE = {
   height: 630,
   alt: "Ben Wozak - Software Developer",
 };
+
+// The cursor-driven background behind every page (src/components/background/).
+// Change the value to switch effects; "off" renders nothing and loads no effect code.
+export type BackgroundEffect = "circuit" | "off";
+export const BACKGROUND_EFFECT: BackgroundEffect = "circuit";

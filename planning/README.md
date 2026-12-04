@@ -8,8 +8,8 @@ A cursor-driven animated background behind every page, with three effects the ow
 
 | Document | What it is | Status |
 | --- | --- | --- |
-| [cursor-background/design.md](cursor-background/design.md) | The design: decisions, architecture, behaviour, testing, risks | Awaiting owner review |
-| [cursor-background/plan-1-circuit.md](cursor-background/plan-1-circuit.md) | Stage 1: foundation (canvas, engine, input) and Circuit traces | Not started |
+| [cursor-background/design.md](cursor-background/design.md) | The design: decisions, architecture, behaviour, testing, risks | Approved 2026-12-03 |
+| [cursor-background/plan-1-circuit.md](cursor-background/plan-1-circuit.md) | Stage 1: foundation (canvas, engine, input) and Circuit traces | Built 2026-12-03 on `feat/cursor-background`, uncommitted; awaiting owner check |
 | [cursor-background/plan-2-source.md](cursor-background/plan-2-source.md) | Stage 2: Source reveal | Not started |
 | [cursor-background/plan-3-ascii.md](cursor-background/plan-3-ascii.md) | Stage 3: ASCII ink, and the CLAUDE.md entry | Not started |
 | [cursor-background/prototype.html](cursor-background/prototype.html) | The approved look. Open in a browser; the bar at the bottom switches effects and themes. Only `circuit`, `source` and `ascii` are in scope | Reference |

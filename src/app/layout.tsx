@@ -7,6 +7,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "../styles/normalization.css";
 import { Header, Footer } from "@/components/layout";
+import { CursorBackground } from "@/components/background/CursorBackground";
 import { SITE_IMAGE, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geistSans = localFont({
@@ -102,6 +103,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
       >
         <Providers>
+          <CursorBackground />
           <div className="min-h-screen flex flex-col">
             <Header />
             <main className="flex-1 flex items-center justify-center">

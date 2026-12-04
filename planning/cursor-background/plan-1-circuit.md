@@ -45,7 +45,7 @@
 - Modify: `src/lib/site.ts` (append)
 - Create: `src/components/background/types.ts`
 
-- [ ] **Step 1: Append the setting to `src/lib/site.ts`**
+- [x] **Step 1: Append the setting to `src/lib/site.ts`**
 
 Add at the end of the file:
 
@@ -57,7 +57,7 @@ export type BackgroundEffect = "circuit" | "off";
 export const BACKGROUND_EFFECT: BackgroundEffect = "circuit";
 ```
 
-- [ ] **Step 2: Create `src/components/background/types.ts`**
+- [x] **Step 2: Create `src/components/background/types.ts`**
 
 ```ts
 // Shared types for the cursor background. The engine owns the WebGL context,
@@ -116,7 +116,7 @@ export type EffectFactory = (context: EffectContext) => Effect;
 
 Why not `useReducedMotion` from `motion/react`: `src/__tests__/setup.ts` replaces `motion/react` with a mock that does not provide it.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/utils/hooks/usePrefersReducedMotion.test.ts`:
 
@@ -160,12 +160,12 @@ describe('usePrefersReducedMotion', () => {
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/utils/hooks/usePrefersReducedMotion.test.ts`
 Expected: FAIL. `usePrefersReducedMotion` is not exported from `@/utils/hooks`.
 
-- [ ] **Step 3: Create `src/utils/hooks/usePrefersReducedMotion.ts`**
+- [x] **Step 3: Create `src/utils/hooks/usePrefersReducedMotion.ts`**
 
 ```ts
 import { useSyncExternalStore } from "react";
@@ -192,7 +192,7 @@ export function usePrefersReducedMotion(): boolean {
 }
 ```
 
-- [ ] **Step 4: Export it from `src/utils/hooks/index.ts`**
+- [x] **Step 4: Export it from `src/utils/hooks/index.ts`**
 
 Add this line at the end of the file:
 
@@ -200,7 +200,7 @@ Add this line at the end of the file:
 export { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 ```
 
-- [ ] **Step 5: Run the test to verify it passes**
+- [x] **Step 5: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/utils/hooks/usePrefersReducedMotion.test.ts`
 Expected: PASS, 3 tests.
@@ -215,7 +215,7 @@ Expected: PASS, 3 tests.
 
 The loop requests animation frames only between an input and `settleSeconds` after the last input. The clock and `requestAnimationFrame` are injected so the tests are deterministic.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/components/background/loop.test.ts`:
 
@@ -338,12 +338,12 @@ describe('createLoop', () => {
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/components/background/loop.test.ts`
 Expected: FAIL. Cannot resolve `@/components/background/loop`.
 
-- [ ] **Step 3: Create `src/components/background/loop.ts`**
+- [x] **Step 3: Create `src/components/background/loop.ts`**
 
 ```ts
 // The frame scheduler for the cursor background. It asks for animation frames
@@ -424,7 +424,7 @@ export function createLoop(options: LoopOptions): Loop {
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/components/background/loop.test.ts`
 Expected: PASS, 7 tests.
@@ -441,7 +441,7 @@ Two units. `trackPointer` turns mouse, pen and touch events into positions in vi
 
 Touch uses touch events, not pointer events: the browser cancels pointer events as soon as a drag starts scrolling the page, and the effect must keep following the finger.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/components/background/pointer.test.ts`:
 
@@ -583,12 +583,12 @@ describe('createCursor', () => {
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/components/background/pointer.test.ts`
 Expected: FAIL. Cannot resolve `@/components/background/pointer`.
 
-- [ ] **Step 3: Create `src/components/background/pointer.ts`**
+- [x] **Step 3: Create `src/components/background/pointer.ts`**
 
 ```ts
 // Input for the cursor background: mouse, pen and touch become positions in
@@ -703,7 +703,7 @@ export function trackPointer({ size, onMove, onBreak }: PointerOptions): Pointer
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/components/background/pointer.test.ts`
 Expected: PASS, 12 tests.
@@ -719,7 +719,7 @@ Expected: PASS, 12 tests.
 
 jsdom has no WebGL, so only the pure `simSize` function gets a unit test here. The rest of `gl.ts` is exercised through a fake context in the engine test (Task 8) and in a real browser (Task 11).
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/components/background/gl.test.ts`:
 
@@ -738,12 +738,12 @@ describe('simSize', () => {
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/components/background/gl.test.ts`
 Expected: FAIL. Cannot resolve `@/components/background/gl`.
 
-- [ ] **Step 3: Create `src/components/background/gl.ts`**
+- [x] **Step 3: Create `src/components/background/gl.ts`**
 
 ```ts
 // A small WebGL2 toolkit for the cursor background: full-screen passes between
@@ -1033,7 +1033,7 @@ export function createGfx(gl: WebGL2RenderingContext): Gfx {
 }
 ```
 
-- [ ] **Step 4: Create `src/components/background/palette.ts`**
+- [x] **Step 4: Create `src/components/background/palette.ts`**
 
 ```ts
 // Colours for the cursor background, per effect and theme. These are the
@@ -1055,12 +1055,12 @@ export const CIRCUIT_COLORS: Record<Theme, readonly [Rgb, Rgb]> = {
 };
 ```
 
-- [ ] **Step 5: Run the test to verify it passes**
+- [x] **Step 5: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/components/background/gl.test.ts`
 Expected: PASS, 2 tests.
 
-- [ ] **Step 6: Type-check**
+- [x] **Step 6: Type-check**
 
 Run: `rm -rf .next && npx tsc --noEmit`
 Expected: no errors. (`types.ts` from Task 1 now resolves `./gl`.)
@@ -1075,7 +1075,7 @@ Expected: no errors. (`types.ts` from Task 1 now resolves `./gl`.)
 
 The heat field is a low-resolution texture. The cursor adds heat where it moves; every frame the heat spreads a little and decays. Circuit traces (this stage) and Source reveal (Stage 2) both read it.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/components/background/heat.test.ts`:
 
@@ -1107,12 +1107,12 @@ describe('heatSplats', () => {
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/components/background/heat.test.ts`
 Expected: FAIL. Cannot resolve `@/components/background/heat`.
 
-- [ ] **Step 3: Create `src/components/background/heat.ts`**
+- [x] **Step 3: Create `src/components/background/heat.ts`**
 
 ```ts
 // A heat field: the cursor deposits heat where it moves, and every frame the
@@ -1217,7 +1217,7 @@ export function createHeatField(gfx: Gfx, config: HeatConfig, width: number, hei
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/components/background/heat.test.ts`
 Expected: PASS, 4 tests.
@@ -1231,7 +1231,7 @@ Expected: PASS, 4 tests.
 
 No unit test: this file is a shader and its uniforms, which jsdom cannot run. It is verified in a real browser in Task 11. The shader is the prototype's `showCircuit`, unchanged.
 
-- [ ] **Step 1: Create `src/components/background/effects/circuit.ts`**
+- [x] **Step 1: Create `src/components/background/effects/circuit.ts`**
 
 ```ts
 // Circuit traces: a grid of PCB-style tiles (bends, crossings with a pad,
@@ -1305,7 +1305,7 @@ export const createCircuit: EffectFactory = (initial) => {
 };
 ```
 
-- [ ] **Step 2: Type-check**
+- [x] **Step 2: Type-check**
 
 Run: `rm -rf .next && npx tsc --noEmit`
 Expected: no errors.
@@ -1320,7 +1320,7 @@ Expected: no errors.
 
 The test uses a fake WebGL context: a `Proxy` whose every member is a function returning an object. That is enough for `createGfx` to run, so the test can cover start-up, failure paths, theme changes and teardown. Frame rendering is covered by the loop and pointer tests and by the browser check.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/components/background/engine.test.ts`:
 
@@ -1423,12 +1423,12 @@ describe('createEngine', () => {
 
 (In jsdom a canvas has no layout, so `clientWidth` is 0 and the engine's minimum backing size of 2×2 applies. That is where `width: 2, height: 2` comes from.)
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/components/background/engine.test.ts`
 Expected: FAIL. Cannot resolve `@/components/background/engine`.
 
-- [ ] **Step 3: Create `src/components/background/engine.ts`**
+- [x] **Step 3: Create `src/components/background/engine.ts`**
 
 ```ts
 // The cursor background's engine: owns the WebGL2 context on one canvas, keeps
@@ -1599,7 +1599,7 @@ export function createEngine(canvas: HTMLCanvasElement, factory: EffectFactory, 
 
 Note for the implementer: `destroy` deliberately does not call `WEBGL_lose_context`. In development React mounts, unmounts and remounts the component on the same canvas element, and a canvas hands back the same context every time; a context that was forced lost would stay lost.
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/components/background/engine.test.ts`
 Expected: PASS, 6 tests.
@@ -1612,7 +1612,7 @@ Expected: PASS, 6 tests.
 - Create: `src/components/background/CursorBackground.tsx`
 - Test: `src/__tests__/components/background/CursorBackground.test.tsx`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `src/__tests__/components/background/CursorBackground.test.tsx`:
 
@@ -1718,12 +1718,12 @@ describe('CursorBackground', () => {
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `npx vitest run src/__tests__/components/background/CursorBackground.test.tsx`
 Expected: FAIL. Cannot resolve `@/components/background/CursorBackground`.
 
-- [ ] **Step 3: Create `src/components/background/CursorBackground.tsx`**
+- [x] **Step 3: Create `src/components/background/CursorBackground.tsx`**
 
 ```tsx
 "use client";
@@ -1826,7 +1826,7 @@ Notes for the implementer:
 - `h-lvh` is the large viewport height (Tailwind 3.4). It does not change when a phone's URL bar slides away, so scrolling on a phone never resizes the canvas.
 - `w-full` on a fixed element is the viewport width without the scrollbar, so `clientX / canvas.clientWidth` is exact.
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `npx vitest run src/__tests__/components/background/CursorBackground.test.tsx`
 Expected: PASS, 7 tests.
@@ -1838,7 +1838,7 @@ Expected: PASS, 7 tests.
 **Files:**
 - Modify: `src/app/layout.tsx`
 
-- [ ] **Step 1: Add the import**
+- [x] **Step 1: Add the import**
 
 After the line `import { Header, Footer } from "@/components/layout";` add:
 
@@ -1846,7 +1846,7 @@ After the line `import { Header, Footer } from "@/components/layout";` add:
 import { CursorBackground } from "@/components/background/CursorBackground";
 ```
 
-- [ ] **Step 2: Render it as the first child of `<Providers>`**
+- [x] **Step 2: Render it as the first child of `<Providers>`**
 
 Replace:
 
@@ -1863,7 +1863,7 @@ with:
           <div className="min-h-screen flex flex-col">
 ```
 
-- [ ] **Step 3: Run the whole test suite**
+- [x] **Step 3: Run the whole test suite**
 
 Run: `npm run test:run`
 Expected: all tests pass, including the 41 new ones from Tasks 2 to 9.
@@ -1876,12 +1876,12 @@ Expected: all tests pass, including the 41 new ones from Tasks 2 to 9.
 
 The unit tests cannot see pixels. This task drives headless Chrome with a simulated cursor and compares screenshots with the approved prototype.
 
-- [ ] **Step 1: Start the dev server**
+- [x] **Step 1: Start the dev server**
 
 Run in the background: `npm run dev`
 Wait until it prints the local URL (`http://localhost:3000`).
 
-- [ ] **Step 2: Take screenshots of the site in both themes**
+- [x] **Step 2: Take screenshots of the site in both themes**
 
 ```bash
 mkdir -p "$TMPDIR/fx-shots"
@@ -1893,14 +1893,14 @@ Expected output, once per run: `dark: engine started (canvas 1440px wide)` and `
 
 If it prints `canvas found but the engine never started`, open `http://localhost:3000` in a normal browser and read the console: the `[background] the effect could not start` warning carries the shader or WebGL error.
 
-- [ ] **Step 3: Take reference screenshots of the prototype**
+- [x] **Step 3: Take reference screenshots of the prototype**
 
 ```bash
 node planning/cursor-background/shoot.mjs "file://$PWD/planning/cursor-background/prototype.html#mode=circuit" "$TMPDIR/fx-shots/proto-circuit-dark" dark
 node planning/cursor-background/shoot.mjs "file://$PWD/planning/cursor-background/prototype.html#mode=circuit&theme=light" "$TMPDIR/fx-shots/proto-circuit-light" light
 ```
 
-- [ ] **Step 4: Compare, using the Read tool on the PNG files**
+- [x] **Step 4: Compare, using the Read tool on the PNG files**
 
 For each theme, open `circuit-<theme>-moving.png` and `proto-circuit-<theme>-moving.png` and confirm all of the following in the site screenshot:
 
@@ -1911,7 +1911,7 @@ For each theme, open `circuit-<theme>-moving.png` and `proto-circuit-<theme>-mov
 
 If the canvas is not visible at all, confirm in the browser's element inspector that the canvas is a direct child of `<body>`. A wrapper element with a transform, filter, opacity or z-index would trap it behind the body background.
 
-- [ ] **Step 5: Check the other pages**
+- [x] **Step 5: Check the other pages**
 
 ```bash
 node planning/cursor-background/shoot.mjs "http://localhost:3000/projects/professional" "$TMPDIR/fx-shots/circuit-projects" dark
@@ -1920,13 +1920,13 @@ node planning/cursor-background/shoot.mjs "http://localhost:3000/contact" "$TMPD
 
 Open both `-moving.png` files. Expected: traces behind the page content; project cards cover them.
 
-- [ ] **Step 6: Stop the dev server**
+- [x] **Step 6: Stop the dev server**
 
 ---
 
 ### Task 12: Gate and checkpoint
 
-- [ ] **Step 1: Run the full gate**
+- [x] **Step 1: Run the full gate**
 
 ```bash
 npm run lint
@@ -1937,7 +1937,7 @@ npm run build
 
 Expected: each command exits 0. `npm run build` runs `content:check` first; that is normal.
 
-- [ ] **Step 2: Hand off to the owner and STOP**
+- [x] **Step 2: Hand off to the owner and STOP**
 
 Report to the owner, in this shape:
 

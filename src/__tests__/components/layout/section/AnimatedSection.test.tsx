@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@/test-utils'
-import { AnimatedSection, itemVariants } from '@/components/layout/section/AnimatedSection'
+import { AnimatedSection, itemVariants, useSectionInView } from '@/components/layout/section/AnimatedSection'
 
 // Mock motion/react
 const mockUseInView = vi.fn()
@@ -119,6 +119,25 @@ describe('AnimatedSection Component', () => {
       
       motionDiv = screen.getByTestId('motion-div')
       expect(motionDiv).toHaveAttribute('data-animate', 'visible')
+    })
+
+    it('shares the in-view state with its children through useSectionInView', () => {
+      const Probe = () => <span data-testid="probe">{String(useSectionInView())}</span>
+
+      mockUseInView.mockReturnValue(false)
+      const { rerender } = render(<AnimatedSection><Probe /></AnimatedSection>)
+      expect(screen.getByTestId('probe')).toHaveTextContent('false')
+
+      mockUseInView.mockReturnValue(true)
+      rerender(<AnimatedSection><Probe /></AnimatedSection>)
+      expect(screen.getByTestId('probe')).toHaveTextContent('true')
+    })
+
+    it('reports in view outside a section, so a lone consumer is not left waiting', () => {
+      const Probe = () => <span data-testid="probe">{String(useSectionInView())}</span>
+
+      render(<Probe />)
+      expect(screen.getByTestId('probe')).toHaveTextContent('true')
     })
   })
 

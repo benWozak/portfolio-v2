@@ -1,12 +1,25 @@
 "use client";
 
 import createGlobe, { COBEOptions } from "cobe";
-import { useMotionValue, useSpring } from "motion/react";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { animate, useMotionValue, useSpring } from "motion/react";
+import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/utils/hooks";
 
 const MOVEMENT_DAMPING = 1400;
+const TURN = 2 * Math.PI;
+// The curve the section entrance uses (itemVariants in AnimatedSection).
+const EASE: [number, number, number, number] = [0.25, 0.1, 0.25, 1];
+
+/**
+ * The roll that brings the pins into view when the globe is revealed: it waits
+ * `angle` radians short of the rest pose and turns the way the earth does. The
+ * delay matches delayChildren in AnimatedSection, so it starts with the fade.
+ */
+export const ROLL_IN = { angle: 1.4, duration: 2.4, delay: 0.3, ease: EASE };
+/** The roll back to the pins once a drag is released. */
+const RETURN = { delay: 0.8, duration: 1.6, ease: EASE };
 
 export type GlobePin = {
   /** Used for the cobe anchor name `--cobe-<id>`; letters, digits and dashes only. */
@@ -25,6 +38,24 @@ export const GLOBE_PINS: GlobePin[] = [
   { id: "den", label: "Denver, CO", location: [39.7392, -104.9903] },
   { id: "san", label: "San Diego, CA", location: [32.715736, -117.161087] },
 ];
+
+/**
+ * The phi that puts the pins' mean longitude on the globe's vertical centre
+ * line, within (-PI, PI]. cobe centres longitude L at phi = 3PI/2 - L (in
+ * radians): 90W at phi 0. The mean is circular, so a cluster that straddles
+ * the antimeridian is not averaged to the far side of the earth.
+ */
+export function focusPhi(pins: Pick<GlobePin, "location">[]): number {
+  let sin = 0;
+  let cos = 0;
+  for (const { location } of pins) {
+    const longitude = (location[1] * Math.PI) / 180;
+    sin += Math.sin(longitude);
+    cos += Math.cos(longitude);
+  }
+  const phi = (3 * Math.PI) / 2 - Math.atan2(sin, cos);
+  return Math.atan2(Math.sin(phi), Math.cos(phi));
+}
 
 const GLOBE_CONFIG: COBEOptions = {
   width: 800,
@@ -47,19 +78,35 @@ export function Globe({
   className,
   config = GLOBE_CONFIG,
   pins = GLOBE_PINS,
+  reveal = true,
 }: {
   className?: string;
   config?: COBEOptions;
   /** Pass a stable reference; a new array each render recreates the globe. */
   pins?: GlobePin[];
+  /**
+   * The globe waits turned away from its pins while this is false and rolls
+   * them into view once it is true. Default true: roll on mount.
+   */
+  reveal?: boolean;
 }) {
-  const phi = useRef(0);
   const width = useRef(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointerInteracting = useRef<number | null>(null);
-  const pointerOver = useRef(false);
   const pointerInteractionMovement = useRef(0);
+  const returning = useRef<{ stop: () => void } | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
+  // Where the globe rests: its pins centred, or config.phi without pins.
+  const restPhi = useMemo(
+    () => (pins.length > 0 ? focusPhi(pins) : config.phi),
+    [pins, config.phi],
+  );
+  // The scripted pose. The globe does not turn by itself: this moves only in
+  // the roll-in, and the drag offset `r` is added on top.
+  const rotation = useMotionValue(restPhi - ROLL_IN.angle);
+
+  // Drag offset from the scripted pose, in radians.
   const r = useMotionValue(0);
   const rs = useSpring(r, {
     mass: 1,
@@ -74,6 +121,21 @@ export function Globe({
     }
   };
 
+  const startDrag = (clientX: number) => {
+    returning.current?.stop();
+    returning.current = null;
+    updatePointerInteraction(clientX);
+  };
+
+  const endDrag = () => {
+    // pointerout also fires when the pointer just passes over the canvas.
+    if (pointerInteracting.current === null) return;
+    updatePointerInteraction(null);
+    if (reducedMotion) return;
+    // Back to the pins by the short way round: the nearest whole turn.
+    returning.current = animate(r, Math.round(r.get() / TURN) * TURN, RETURN);
+  };
+
   const updateMovement = (clientX: number) => {
     if (pointerInteracting.current !== null) {
       const delta = clientX - pointerInteracting.current;
@@ -81,6 +143,29 @@ export function Globe({
       r.set(r.get() + delta / MOVEMENT_DAMPING);
     }
   };
+
+  // MotionConfig's reducedMotion does not reach animate() on a motion value,
+  // hence the explicit check: with reduced motion the globe is simply there.
+  useEffect(() => {
+    if (!reveal) return;
+    if (reducedMotion) {
+      rotation.jump(restPhi);
+      return;
+    }
+    const roll = animate(rotation, restPhi, {
+      duration: ROLL_IN.duration,
+      delay: ROLL_IN.delay,
+      ease: ROLL_IN.ease,
+    });
+    return () => roll.stop();
+  }, [reveal, reducedMotion, rotation, restPhi]);
+
+  useEffect(
+    () => () => {
+      returning.current?.stop();
+    },
+    [],
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -114,11 +199,7 @@ export function Globe({
     let frame = 0;
     let lastWidth = width.current;
     const tick = () => {
-      // Auto-rotate unless the globe is being dragged or hovered.
-      if (pointerInteracting.current === null && !pointerOver.current) {
-        phi.current += 0.001;
-      }
-      const next: Partial<COBEOptions> = { phi: phi.current + rs.get() };
+      const next: Partial<COBEOptions> = { phi: rotation.get() + rs.get() };
       // update() reassigns canvas.width/height whenever it gets a size, which
       // can rebuild the drawing buffer, so only send the size when it changed.
       if (width.current !== lastWidth) {
@@ -141,7 +222,7 @@ export function Globe({
       cobeWrapper?.replaceWith(canvas);
       window.removeEventListener("resize", onResize);
     };
-  }, [rs, config, pins]);
+  }, [rs, rotation, config, pins]);
 
   return (
     <div
@@ -149,14 +230,6 @@ export function Globe({
         "absolute inset-0 mx-auto aspect-[1/1] w-full max-w-[600px]",
         className,
       )}
-      // On the host, not the canvas: the pins are sibling hit targets, and
-      // moving onto one must keep the rotation paused.
-      onPointerEnter={() => {
-        pointerOver.current = true;
-      }}
-      onPointerLeave={() => {
-        pointerOver.current = false;
-      }}
     >
       <canvas
         aria-hidden="true"
@@ -168,11 +241,10 @@ export function Globe({
           // Capture so crossing a pin (its own hit target) does not fire
           // pointerout on the canvas and end the drag.
           e.currentTarget.setPointerCapture?.(e.pointerId);
-          pointerInteracting.current = e.clientX;
-          updatePointerInteraction(e.clientX);
+          startDrag(e.clientX);
         }}
-        onPointerUp={() => updatePointerInteraction(null)}
-        onPointerOut={() => updatePointerInteraction(null)}
+        onPointerUp={endDrag}
+        onPointerOut={endDrag}
         onMouseMove={(e) => updateMovement(e.clientX)}
         onTouchMove={(e) =>
           e.touches[0] && updateMovement(e.touches[0].clientX)

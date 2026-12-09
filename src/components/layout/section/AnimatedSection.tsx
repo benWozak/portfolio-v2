@@ -1,7 +1,18 @@
 "use client";
 
 import { motion, useInView, Variants } from "motion/react";
-import { useRef, ReactNode } from "react";
+import { createContext, useContext, useRef, ReactNode } from "react";
+
+const SectionInViewContext = createContext(true);
+
+/**
+ * True once the enclosing AnimatedSection has scrolled into view, and from then
+ * on. Lets a child start its own animation together with the section's fade-in.
+ * True outside a section.
+ */
+export function useSectionInView(): boolean {
+  return useContext(SectionInViewContext);
+}
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -47,7 +58,7 @@ export function AnimatedSection({
       animate={isInView ? "visible" : "hidden"}
       className={className}
     >
-      {children}
+      <SectionInViewContext value={isInView}>{children}</SectionInViewContext>
     </motion.div>
   );
 }

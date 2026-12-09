@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent } from '@testing-library/react'
-import { Globe } from '@/components/magicui/globe'
+import { Globe, GLOBE_PINS, ROLL_IN, focusPhi } from '@/components/magicui/globe'
 import createGlobe, { type COBEOptions } from 'cobe'
+import { animate } from 'motion/react'
 
 // Mock the cobe library. Like cobe 2, createGlobe moves the canvas into a
 // wrapper div that destroy() leaves in place.
@@ -17,20 +18,85 @@ vi.mock('cobe', () => {
 
 const mockCreateGlobe = vi.mocked(createGlobe)
 
-// Mock motion/react hooks
-vi.mock('motion/react', () => ({
-  useMotionValue: vi.fn((initialValue) => ({
-    get: vi.fn(() => initialValue),
-    set: vi.fn()
-  })),
-  useSpring: vi.fn(() => ({
-    get: vi.fn(() => 0)
-  }))
+// Mock motion/react. Like the real hooks, a motion value keeps its identity
+// across renders; the spring follows its source at once; animate() is a spy
+// that moves nothing, so a test sees the value an animation started from.
+vi.mock('motion/react', async () => {
+  const { useRef } = await import('react')
+  type Value = { get: () => number; set: (v: number) => void; jump: (v: number) => void }
+  const useStable = <T,>(create: () => T): T => {
+    const ref = useRef<T | null>(null)
+    ref.current ??= create()
+    return ref.current
+  }
+  return {
+    useMotionValue: (initial: number) =>
+      useStable<Value>(() => {
+        let current = initial
+        const write = (v: number) => {
+          current = v
+        }
+        return { get: () => current, set: write, jump: write }
+      }),
+    useSpring: (source: Value) => useStable(() => ({ get: () => source.get() })),
+    animate: vi.fn(() => ({ stop: vi.fn() })),
+  }
+})
+
+const mockAnimate = vi.mocked(animate) as unknown as ReturnType<
+  typeof vi.fn<(value: { get: () => number }, target: number, options: Record<string, unknown>) => { stop: () => void }>
+>
+
+const reducedMotion = vi.hoisted(() => ({ value: false }))
+vi.mock('@/utils/hooks/usePrefersReducedMotion', () => ({
+  usePrefersReducedMotion: () => reducedMotion.value,
 }))
+
+const REST = focusPhi(GLOBE_PINS)
+const START = REST - ROLL_IN.angle
+
+// cobe 2.0.1's projection (dist/index.esm.js, functions U and O) at theta 0:
+// screen x in globe radii, and whether the point faces the viewer.
+function project(lon: number, phi: number, lat = 0) {
+  const r = (lat * Math.PI) / 180
+  const a = (lon * Math.PI) / 180 - Math.PI
+  const x = -Math.cos(r) * Math.cos(a)
+  const z = Math.cos(r) * Math.sin(a)
+  return { x: Math.cos(phi) * x + Math.sin(phi) * z, facing: -Math.sin(phi) * x + Math.cos(phi) * z > 0 }
+}
+
+describe('focusPhi', () => {
+  it('is 0 for 90°W, the longitude cobe centres at phi 0', () => {
+    expect(focusPhi([{ location: [0, -90] }])).toBeCloseTo(0)
+  })
+
+  it('centres the mean longitude of the default pins, facing the viewer', () => {
+    expect(REST).toBeCloseTo(0.4335, 3)
+    const centre = project(-114.836, REST, 45)
+    expect(centre.x).toBeCloseTo(0, 3)
+    expect(centre.facing).toBe(true)
+  })
+
+  it.each([-170, -90, 0, 45, 100, 180])('centres longitude %d and stays within one half turn', (lon) => {
+    const phi = focusPhi([{ location: [10, lon] }])
+    expect(phi).toBeGreaterThan(-Math.PI - 1e-9)
+    expect(phi).toBeLessThanOrEqual(Math.PI + 1e-9)
+    const point = project(lon, phi, 10)
+    expect(point.x).toBeCloseTo(0)
+    expect(point.facing).toBe(true)
+  })
+
+  it('averages across the antimeridian instead of jumping to the far side', () => {
+    const phi = focusPhi([{ location: [0, 170] }, { location: [0, -170] }])
+    expect(phi).toBeCloseTo(focusPhi([{ location: [0, 180] }]))
+    expect(project(180, phi).facing).toBe(true)
+  })
+})
 
 describe('Globe Component', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    reducedMotion.value = false
   })
 
   afterEach(() => {
@@ -179,13 +245,13 @@ describe('Globe Component', () => {
       expect(update).not.toHaveBeenCalled()
 
       frames[0](0)
-      expect(update.mock.calls[0][0].phi).toBeCloseTo(0.001)
+      expect(update.mock.calls[0][0].phi).toBeCloseTo(START)
       expect(update.mock.calls[0][0]).not.toHaveProperty('width') // size unchanged since creation
 
       ow.mockReturnValue(400)
       window.dispatchEvent(new Event('resize'))
       frames[1](16)
-      expect(update.mock.calls[1][0].phi).toBeCloseTo(0.002)
+      expect(update.mock.calls[1][0].phi).toBeCloseTo(START) // no rotation of its own between frames
       expect(update.mock.calls[1][0]).toMatchObject({ width: 400, height: 400 })
 
       frames[2](32)
@@ -298,8 +364,74 @@ describe('Globe Component', () => {
     })
   })
 
+  describe('Roll-in', () => {
+    const frameLoop = () => {
+      const frames: FrameRequestCallback[] = []
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb))
+      vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+      return frames
+    }
+
+    it('waits turned away from the pins until revealed, then rolls to the pin-centred pose', () => {
+      const frames = frameLoop()
+      const { rerender, unmount } = render(<Globe reveal={false} />)
+      const update = vi.mocked(mockCreateGlobe.mock.results[0].value.update)
+
+      frames[0](0)
+      expect(update.mock.calls[0][0].phi).toBeCloseTo(START)
+      expect(mockAnimate).not.toHaveBeenCalled()
+
+      rerender(<Globe reveal />)
+      expect(mockAnimate).toHaveBeenCalledTimes(1)
+      const [value, target, options] = mockAnimate.mock.calls[0]
+      expect(value.get()).toBeCloseTo(START)
+      expect(target).toBeCloseTo(REST)
+      expect(options).toEqual({ duration: ROLL_IN.duration, delay: ROLL_IN.delay, ease: ROLL_IN.ease })
+      // revealing must not rebuild the globe
+      expect(mockCreateGlobe).toHaveBeenCalledTimes(1)
+
+      const { stop } = mockAnimate.mock.results[0].value
+      expect(stop).not.toHaveBeenCalled()
+      unmount()
+      expect(stop).toHaveBeenCalledTimes(1)
+    })
+
+    it('rolls on mount when used without a reveal signal', () => {
+      render(<Globe />)
+
+      expect(mockAnimate).toHaveBeenCalledTimes(1)
+      expect(mockAnimate.mock.calls[0][1]).toBeCloseTo(REST)
+    })
+
+    it('starts the roll a good part of a turn away, on the side the globe used to spin from', () => {
+      expect(ROLL_IN.angle).toBeGreaterThan(0.8)
+      expect(ROLL_IN.angle).toBeLessThan(Math.PI)
+      expect(START).toBeLessThan(REST)
+    })
+
+    it('with reduced motion, shows the rest pose at once and animates nothing', () => {
+      reducedMotion.value = true
+      const frames = frameLoop()
+      render(<Globe />)
+      const update = vi.mocked(mockCreateGlobe.mock.results[0].value.update)
+
+      frames[0](0)
+      expect(mockAnimate).not.toHaveBeenCalled()
+      expect(update.mock.calls[0][0].phi).toBeCloseTo(REST)
+    })
+
+    it('rests at config.phi when there are no pins to centre', () => {
+      const noPins: never[] = []
+      const config = { phi: 0.5 } as unknown as COBEOptions
+      render(<Globe pins={noPins} config={config} />)
+
+      expect(mockAnimate.mock.calls[0][0].get()).toBeCloseTo(0.5 - ROLL_IN.angle)
+      expect(mockAnimate.mock.calls[0][1]).toBeCloseTo(0.5)
+    })
+  })
+
   describe('Dragging', () => {
-    it('pauses the auto-rotation while the pointer is over the globe, pins included', () => {
+    it('does not react to hover: nothing rotates at rest, so there is nothing to pause', () => {
       const frames: FrameRequestCallback[] = []
       vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb))
       vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
@@ -309,18 +441,90 @@ describe('Globe Component', () => {
       const update = vi.mocked(mockCreateGlobe.mock.results[0].value.update)
 
       frames[0](0)
-      expect(update.mock.calls[0][0].phi).toBeCloseTo(0.001)
-
-      // The pins are siblings of the canvas, so the hover target is the host:
-      // moving from the canvas onto a pin must not resume the rotation.
       fireEvent.pointerEnter(host)
       frames[1](16)
-      frames[2](32)
-      expect(update.mock.calls[2][0].phi).toBeCloseTo(0.001)
-
       fireEvent.pointerLeave(host)
-      frames[3](48)
-      expect(update.mock.calls[3][0].phi).toBeCloseTo(0.002)
+      frames[2](32)
+      expect([0, 1, 2].map((frame) => update.mock.calls[frame][0].phi)).toEqual([START, START, START])
+    })
+
+    it('turns with the drag, then eases back to the pins after release', () => {
+      const frames: FrameRequestCallback[] = []
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb))
+      vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+
+      render(<Globe />)
+      const canvas = document.querySelector('canvas')!
+      const update = vi.mocked(mockCreateGlobe.mock.results[0].value.update)
+      mockAnimate.mockClear() // the roll-in
+
+      fireEvent.pointerDown(canvas, { clientX: 10 })
+      fireEvent.mouseMove(canvas, { clientX: 710 }) // 700px / 1400 = half a radian
+      frames[0](0)
+      expect(update.mock.calls[0][0].phi).toBeCloseTo(START + 0.5)
+      expect(mockAnimate).not.toHaveBeenCalled()
+
+      fireEvent.pointerUp(canvas)
+      expect(mockAnimate).toHaveBeenCalledTimes(1)
+      const [offset, target, options] = mockAnimate.mock.calls[0]
+      expect(offset.get()).toBeCloseTo(0.5)
+      expect(target).toBe(0)
+      expect(options).toMatchObject({ delay: expect.any(Number), duration: expect.any(Number) })
+      expect(options.delay as number).toBeGreaterThan(0)
+
+      // the pointer leaving afterwards is not a second release
+      fireEvent.pointerOut(canvas)
+      expect(mockAnimate).toHaveBeenCalledTimes(1)
+    })
+
+    it('returns to the nearest full turn, never unwinding more than half of one', () => {
+      render(<Globe />)
+      const canvas = document.querySelector('canvas')!
+      mockAnimate.mockClear()
+
+      fireEvent.pointerDown(canvas, { clientX: 0 })
+      fireEvent.mouseMove(canvas, { clientX: 9800 }) // 7 rad: a little over one turn
+      fireEvent.pointerUp(canvas)
+
+      expect(mockAnimate.mock.calls[0][1]).toBeCloseTo(2 * Math.PI)
+    })
+
+    it('does not ease back when the pointer merely leaves without a drag', () => {
+      render(<Globe />)
+      mockAnimate.mockClear()
+
+      fireEvent.pointerOut(document.querySelector('canvas')!)
+      expect(mockAnimate).not.toHaveBeenCalled()
+    })
+
+    it('grabbing the globe again cancels the return; unmount cancels it too', () => {
+      const { unmount } = render(<Globe />)
+      const canvas = document.querySelector('canvas')!
+      mockAnimate.mockClear()
+
+      fireEvent.pointerDown(canvas, { clientX: 10 })
+      fireEvent.pointerUp(canvas)
+      const first = mockAnimate.mock.results[0].value
+      expect(first.stop).not.toHaveBeenCalled()
+
+      fireEvent.pointerDown(canvas, { clientX: 10 })
+      expect(first.stop).toHaveBeenCalledTimes(1)
+
+      fireEvent.pointerUp(canvas)
+      const second = mockAnimate.mock.results[1].value
+      unmount()
+      expect(second.stop).toHaveBeenCalledTimes(1)
+    })
+
+    it('with reduced motion, leaves the globe where the visitor put it', () => {
+      reducedMotion.value = true
+      render(<Globe />)
+      const canvas = document.querySelector('canvas')!
+
+      fireEvent.pointerDown(canvas, { clientX: 10 })
+      fireEvent.mouseMove(canvas, { clientX: 710 })
+      fireEvent.pointerUp(canvas)
+      expect(mockAnimate).not.toHaveBeenCalled()
     })
 
     it('captures the pointer on pointerdown so crossing a pin does not end the drag', () => {

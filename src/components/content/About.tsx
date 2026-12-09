@@ -4,9 +4,16 @@ import Section from "../layout/section";
 import {
   AnimatedSection,
   itemVariants,
+  useSectionInView,
 } from "../layout/section/AnimatedSection";
 import { motion } from "motion/react";
 import { Globe } from "../magicui/globe";
+
+/** Rolls the globe to its pins as the section fades in, not before. */
+function AboutGlobe() {
+  const inView = useSectionInView();
+  return <Globe className='top-0 md:top-4' reveal={inView} />;
+}
 
 export function About() {
   return (
@@ -14,7 +21,7 @@ export function About() {
       <AnimatedSection className='flex gap-12 flex-col lg:flex-row mb-4 px-4 lg:px-2'>
         <motion.div variants={itemVariants}>
           <div className='relative flex size-full max-w-lg items-center justify-center overflow-hidden px-40 py-44 md:pt-8 md:pb-60'>
-            <Globe className='top-0 md:top-4' />
+            <AboutGlobe />
           </div>
         </motion.div>
         <motion.div className='max-w-xl' variants={itemVariants}>

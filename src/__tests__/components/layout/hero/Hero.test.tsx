@@ -29,7 +29,7 @@ describe('Hero Component', () => {
       render(<Hero />)
       
       // Hero is a <section>, not the page's <main> landmark (the layout owns that)
-      const section = screen.getByText('Your Vision').closest('section')
+      const section = screen.getByRole('heading', { level: 1 }).closest('section')
       expect(section).toBeInTheDocument()
     })
 
@@ -37,46 +37,51 @@ describe('Hero Component', () => {
       render(<Hero />)
       
       const heading = screen.getByRole('heading', { level: 1 })
-      expect(heading).toHaveTextContent('Your Vision')
-      expect(heading).toHaveTextContent('Expertly Developed')
+      expect(heading).toHaveTextContent('Every layer')
+      expect(heading).toHaveTextContent('is user-facing.')
       expect(heading).toHaveClass(
-        'text-3xl',
+        'text-4xl',
         'font-bold',
-        'tracking-wide',
+        'tracking-tight',
         'text-gray-800',
         'dark:text-white',
-        'md:text-4xl',
-        'lg:text-6xl'
+        'md:text-5xl',
+        'lg:text-7xl'
       )
     })
 
     it('renders primary text with highlighted span', () => {
       render(<Hero />)
       
-      const primarySpan = screen.getByText('Your Vision')
-      expect(primarySpan).toHaveClass('text-primary-500')
+      const primarySpan = screen.getByText('is user-facing.')
+      expect(primarySpan).toHaveClass('text-primary', 'dark:text-primary-500')
     })
 
     it('renders description paragraph', () => {
       render(<Hero />)
       
-      const description = screen.getByText(/From concept to completion/)
+      const description = screen.getByText(/modernize products from schema to screen/)
       expect(description).toBeInTheDocument()
       expect(description).toHaveClass(
         'my-8',
-        'font-semibold',
+        'max-w-xl',
         'text-lg',
-        'lg:text-2xl',
+        'lg:text-xl',
         'text-gray-600',
         'dark:text-gray-300'
       )
+      expect(description).not.toHaveClass('font-semibold')
     })
 
-    it('highlights "digital experiences" in description', () => {
+    it('renders the role as a mono eyebrow above the heading', () => {
       render(<Hero />)
-      
-      const highlightedText = screen.getByText('digital experiences.')
-      expect(highlightedText).toHaveClass('text-primary-500')
+
+      const role = screen.getByText('Full-stack product engineer')
+      expect(role.tagName).toBe('P')
+      expect(role).toHaveClass('font-mono', 'uppercase', 'text-foreground/75')
+
+      const heading = screen.getByRole('heading', { level: 1 })
+      expect(role.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
     it('renders TechOrbit component', () => {
@@ -91,16 +96,16 @@ describe('Hero Component', () => {
       render(<Hero />)
       
       const primaryButton = screen.getByTestId('cta-button-primary')
-      expect(primaryButton).toHaveTextContent('Get in Touch')
-      expect(primaryButton).toHaveAttribute('data-href', '/contact')
+      expect(primaryButton).toHaveTextContent('View projects')
+      expect(primaryButton).toHaveAttribute('data-href', '#projects')
     })
 
     it('renders secondary CTA button with correct props', () => {
       render(<Hero />)
       
       const secondaryButton = screen.getByTestId('cta-button-secondary')
-      expect(secondaryButton).toHaveTextContent('Learn More')
-      expect(secondaryButton).toHaveAttribute('data-href', '#about')
+      expect(secondaryButton).toHaveTextContent('Get in touch')
+      expect(secondaryButton).toHaveAttribute('data-href', '/contact')
     })
 
     it('wraps CTA buttons in correct container', () => {
@@ -119,14 +124,17 @@ describe('Hero Component', () => {
     it('applies correct section styling', () => {
       render(<Hero />)
       
-      const section = screen.getByText('Your Vision').closest('section')
+      const section = screen.getByRole('heading', { level: 1 }).closest('section')
       expect(section).toHaveClass(
         'relative',
         'h-auto',
         'w-full',
+        'max-w-screen-xl',
         'flex',
         'flex-col',
         'px-4',
+        'sm:px-6',
+        'lg:px-8',
         'mb-16',
         'mx-auto',
         'mt-36',
@@ -155,7 +163,8 @@ describe('Hero Component', () => {
         'items-center',
         'justify-center',
         'w-full',
-        'h-96',
+        'h-[19rem]',
+        'sm:h-96',
         'lg:w-2/3'
       )
     })
@@ -167,7 +176,7 @@ describe('Hero Component', () => {
       
       // All main elements should be present and wrapped for animation
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-      expect(screen.getByText(/From concept to completion/)).toBeInTheDocument()
+      expect(screen.getByText(/modernize products from schema to screen/)).toBeInTheDocument()
       expect(screen.getByTestId('cta-button-primary').parentElement).toBeInTheDocument()
       expect(screen.getByTestId('tech-orbit').parentElement).toBeInTheDocument()
     })
@@ -177,7 +186,7 @@ describe('Hero Component', () => {
     it('maintains correct content hierarchy', () => {
       render(<Hero />)
       
-      const section = screen.getByText('Your Vision').closest('section')
+      const section = screen.getByRole('heading', { level: 1 }).closest('section')
       const textContainer = screen.getByRole('heading', { level: 1 }).parentElement
       const orbitContainer = screen.getByTestId('tech-orbit').parentElement
       
@@ -186,7 +195,7 @@ describe('Hero Component', () => {
       
       // Text container should contain heading, description, and buttons
       expect(textContainer).toContainElement(screen.getByRole('heading'))
-      expect(textContainer).toContainElement(screen.getByText(/From concept to completion/))
+      expect(textContainer).toContainElement(screen.getByText(/modernize products from schema to screen/))
       expect(textContainer).toContainElement(screen.getByTestId('cta-button-primary'))
     })
 
@@ -196,19 +205,16 @@ describe('Hero Component', () => {
       const heading = screen.getByRole('heading', { level: 1 })
       const headingHTML = heading.innerHTML
       
-      expect(headingHTML).toContain('Your Vision')
-      expect(headingHTML).toContain('Expertly Developed')
+      expect(headingHTML).toContain('Every layer')
+      expect(headingHTML).toContain('is user-facing.')
       expect(headingHTML).toContain('<br>')
     })
 
-    it('renders description with proper inline styling', () => {
+    it('keeps the role out of the description', () => {
       render(<Hero />)
-      
-      const description = screen.getByText(/From concept to completion/)
-      expect(description).toContainHTML('digital experiences.')
-      
-      const highlightedText = screen.getByText('digital experiences.')
-      expect(highlightedText.tagName).toBe('SPAN')
+
+      const description = screen.getByText(/modernize products from schema to screen/)
+      expect(description).not.toHaveTextContent('Full-stack product engineer')
     })
   })
 
@@ -218,24 +224,24 @@ describe('Hero Component', () => {
       
       const h1 = screen.getByRole('heading', { level: 1 })
       expect(h1).toBeInTheDocument()
-      expect(h1).toHaveTextContent('Your Vision')
+      expect(h1).toHaveTextContent('Every layer')
     })
 
     it('provides meaningful link text for CTA buttons', () => {
       render(<Hero />)
       
-      const getInTouchButton = screen.getByText('Get in Touch')
-      const learnMoreButton = screen.getByText('Learn More')
+      const viewProjectsButton = screen.getByText('View projects')
+      const getInTouchButton = screen.getByText('Get in touch')
       
+      expect(viewProjectsButton).toBeInTheDocument()
       expect(getInTouchButton).toBeInTheDocument()
-      expect(learnMoreButton).toBeInTheDocument()
     })
 
     it('maintains semantic structure', () => {
       render(<Hero />)
       
       // Should have proper semantic elements
-      const section = screen.getByText('Your Vision').closest('section')
+      const section = screen.getByRole('heading', { level: 1 }).closest('section')
       const heading = screen.getByRole('heading', { level: 1 })
       
       expect(section?.tagName).toBe('SECTION')
@@ -254,18 +260,18 @@ describe('Hero Component', () => {
     it('applies dark mode classes to description', () => {
       render(<Hero />)
       
-      const description = screen.getByText(/From concept to completion/)
+      const description = screen.getByText(/modernize products from schema to screen/)
       expect(description).toHaveClass('text-gray-600', 'dark:text-gray-300')
     })
 
-    it('uses primary color for highlighted text', () => {
+    it('uses primary color for the highlighted headline line only', () => {
       render(<Hero />)
-      
-      const primaryText = screen.getByText('Your Vision')
-      const highlightedText = screen.getByText('digital experiences.')
-      
-      expect(primaryText).toHaveClass('text-primary-500')
-      expect(highlightedText).toHaveClass('text-primary-500')
+
+      const primaryText = screen.getByText('is user-facing.')
+      const role = screen.getByText('Full-stack product engineer')
+
+      expect(primaryText).toHaveClass('text-primary', 'dark:text-primary-500')
+      expect(role).not.toHaveClass('text-primary-500')
     })
   })
 
@@ -276,8 +282,8 @@ describe('Hero Component', () => {
       const primaryButton = screen.getByTestId('cta-button-primary')
       const secondaryButton = screen.getByTestId('cta-button-secondary')
       
-      expect(primaryButton).toHaveAttribute('href', '/contact')
-      expect(secondaryButton).toHaveAttribute('href', '#about')
+      expect(primaryButton).toHaveAttribute('href', '#projects')
+      expect(secondaryButton).toHaveAttribute('href', '/contact')
     })
 
     it('integrates with TechOrbit component correctly', () => {
@@ -302,7 +308,7 @@ describe('Hero Component', () => {
       render(<Hero />)
       
       // Even with potentially long text, layout should be maintained
-      const section = screen.getByText('Your Vision').closest('section')
+      const section = screen.getByRole('heading', { level: 1 }).closest('section')
       const textContainer = screen.getByRole('heading').parentElement
       const orbitContainer = screen.getByTestId('tech-orbit').parentElement
       

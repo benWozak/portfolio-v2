@@ -26,40 +26,49 @@ export function Hero() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="relative h-auto w-full flex flex-col px-4 mb-16 mx-auto mt-36 lg:my-32 lg:h-[32rem] lg:flex-row lg:items-center"
+      className="relative h-auto w-full max-w-screen-xl flex flex-col px-4 sm:px-6 lg:px-8 mb-16 mx-auto mt-36 lg:my-32 lg:h-[32rem] lg:flex-row lg:items-center"
     >
       <div className="w-full">
+        <motion.p
+          variants={itemVariants}
+          className="mb-4 lg:mb-[22px] flex items-center gap-3 font-mono text-xs lg:text-[13px] font-medium leading-none uppercase tracking-[0.14em] text-foreground/75"
+        >
+          <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-primary" />
+          Full-stack product engineer
+        </motion.p>
         <motion.h1
           variants={itemVariants}
-          className="text-3xl font-bold tracking-wide text-gray-800 dark:text-white md:text-4xl lg:text-6xl"
+          className="text-4xl font-bold tracking-tight text-gray-800 dark:text-white md:text-5xl lg:text-7xl"
         >
-          <span className="text-primary-500">Your Vision</span>
+          Every layer
           <br />
-          Expertly Developed
+          {/* 3.7:1 on the light background; primary-500 is 2.95:1 there */}
+          <span className="text-primary dark:text-primary-500">is user-facing.</span>
         </motion.h1>
         <motion.p
           variants={itemVariants}
-          className="my-8 font-semibold text-lg lg:text-2xl text-gray-600 dark:text-gray-300"
+          className="my-8 max-w-xl text-lg lg:text-xl lg:leading-[1.5] text-pretty text-gray-600 dark:text-gray-300"
         >
-          From concept to completion - Transforming innovative ideas into
-          impactful{" "}
-          <span className="text-primary-500">digital experiences.</span>
+          I build and modernize products from schema to screen, because users
+          feel all of it.
         </motion.p>
 
         <motion.div
           className="mb-6 lg:my-10 flex gap-4"
           variants={itemVariants}
         >
-          <CTAButton href="/contact">Get in Touch</CTAButton>
-          <CTAButton type="secondary" href="#about">
-            Learn More
+          <CTAButton href="#projects" fill>
+            View projects
+          </CTAButton>
+          <CTAButton type="secondary" href="/contact" fill>
+            Get in touch
           </CTAButton>
         </motion.div>
       </div>
 
       <motion.div
         variants={itemVariants}
-        className="flex items-center justify-center w-full h-96 lg:w-2/3"
+        className="flex items-center justify-center w-full h-[19rem] sm:h-96 lg:w-2/3"
       >
         <TechOrbit />
       </motion.div>

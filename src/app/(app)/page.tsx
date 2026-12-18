@@ -12,7 +12,7 @@ export default async function Home() {
   const personal = getFeaturedProject("personal");
 
   return (
-    <article className="flex min-h-screen flex-col items-center justify-center">
+    <article className="flex min-h-screen w-full flex-col items-center justify-center">
       <Hero />
       <About />
       {professional && personal && <Projects professional={professional} personal={personal} />}

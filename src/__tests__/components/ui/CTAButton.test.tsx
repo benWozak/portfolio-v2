@@ -50,7 +50,7 @@ describe('CTAButton Component', () => {
       )
       
       const link = screen.getByRole('link')
-      expect(link).toHaveClass('bg-primary', 'text-primary-foreground')
+      expect(link).toHaveClass('bg-primary-700', 'text-primary-foreground')
     })
 
     it('applies secondary type styles when specified', () => {
@@ -116,7 +116,7 @@ describe('CTAButton Component', () => {
       )
       
       const link = screen.getByRole('link')
-      expect(link).toHaveClass('after:bg-secondary-700')
+      expect(link).toHaveClass('after:bg-secondary-900')
     })
   })
 
@@ -201,6 +201,25 @@ describe('CTAButton Component', () => {
         'lg:px-16',
         'lg:text-lg'
       )
+    })
+
+    it('shares the row and tightens the padding below sm when fill is set', () => {
+      render(
+        <CTAButton href="/fill" fill>
+          Fill Content
+        </CTAButton>
+      )
+
+      expect(screen.getByRole('link')).toHaveClass('flex-1', 'sm:flex-none')
+      const span = screen.getByText('Fill Content')
+      expect(span).toHaveClass('px-4', 'py-2.5', 'sm:px-8', 'sm:py-2', 'lg:px-16')
+      expect(span).not.toHaveClass('px-8')
+    })
+
+    it('does not stretch without fill', () => {
+      render(<CTAButton href="/plain">Plain Content</CTAButton>)
+
+      expect(screen.getByRole('link')).not.toHaveClass('flex-1')
     })
   })
 

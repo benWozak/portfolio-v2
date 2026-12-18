@@ -8,6 +8,12 @@ interface CTAButtonProps {
   type?: "primary" | "secondary";
   /** Open in a new tab with rel="noopener noreferrer" and an sr-only hint. */
   external?: boolean;
+  /**
+   * For a row of buttons: below `sm` each takes an equal share of the row, with
+   * less side padding and a 44px height, so the labels stay on one line on a
+   * 360px screen.
+   */
+  fill?: boolean;
 }
 
 export function CTAButton({
@@ -16,17 +22,18 @@ export function CTAButton({
   className = "",
   type = "primary",
   external = false,
+  fill = false,
 }: CTAButtonProps) {
   const buttonStyles =
     type === "primary"
       ? `
-      bg-primary text-primary-foreground
-      after:bg-secondary-700
+      bg-primary-700 text-primary-foreground
+      after:bg-secondary-900
     `
       : `
       bg-transparent border border-neutral-800 text-neutral-800
       dark:border-neutral-200 dark:text-neutral-200
-      after:bg-secondary-700
+      after:bg-secondary-900
       transition-colors duration-300
       hover:border-transparent
     `;
@@ -45,14 +52,16 @@ export function CTAButton({
         after:z-10
         hover:after:right-auto hover:after:left-0 hover:after:w-full
         ${buttonStyles}
+        ${fill ? "flex-1 sm:flex-none" : ""}
         ${className}
       `}
     >
       <span
-        className="
+        className={`
         relative w-full text-center transition-all duration-300
-        hover:text-primary-foreground z-20 px-8 py-2 lg:px-16 lg:text-lg
-        "
+        hover:text-primary-foreground z-20 lg:px-16 lg:text-lg
+        ${fill ? "px-4 py-2.5 sm:px-8 sm:py-2" : "px-8 py-2"}
+        `}
       >
         {children}
         {external && <span className="sr-only"> (opens in a new tab)</span>}

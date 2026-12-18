@@ -3,37 +3,27 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Providers } from "@/components/providers/Providers";
-import localFont from "next/font/local";
+import { Audiowide, Red_Hat_Mono } from "next/font/google";
 import "./globals.css";
 import "../styles/normalization.css";
 import { Header, Footer } from "@/components/layout";
 import { CursorBackground } from "@/components/background/CursorBackground";
 import { SITE_IMAGE, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/site";
 
-const geistSans = localFont({
-  src: [
-    {
-      path: "./fonts/GeistVF.woff",
-      weight: "100 900",
-      style: "normal",
-    },
-  ],
-  variable: "--font-geist-sans",
+// Titles. Audiowide has one weight: pair `font-display` with `font-normal`,
+// or the browser draws a fake bold.
+const audiowide = Audiowide({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-audiowide",
   display: "swap",
-  preload: true,
 });
 
-const geistMono = localFont({
-  src: [
-    {
-      path: "./fonts/GeistMonoVF.woff",
-      weight: "100 900",
-      style: "normal",
-    },
-  ],
-  variable: "--font-geist-mono",
+// Everything else: body text, buttons, nav and the small tracked labels.
+const redHatMono = Red_Hat_Mono({
+  subsets: ["latin"],
+  variable: "--font-red-hat-mono",
   display: "swap",
-  preload: true,
 });
 
 export const metadata: Metadata = {
@@ -100,7 +90,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${audiowide.variable} ${redHatMono.variable} font-mono antialiased`}
       >
         <Providers>
           <CursorBackground />

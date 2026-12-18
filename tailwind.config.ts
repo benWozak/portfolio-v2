@@ -10,13 +10,26 @@ const config: Config = {
   theme: {
   	extend: {
   		fontFamily: {
-  			sans: [
-  				'var(--font-geist-sans)',
+  			// Titles only; a single weight (400).
+  			display: [
+  				'var(--font-audiowide)',
+  				'ui-sans-serif',
   				'system-ui',
   				'sans-serif'
   			],
+  			// The body face. `sans` points at it too, so nothing falls back to a system sans.
+  			sans: [
+  				'var(--font-red-hat-mono)',
+  				'ui-monospace',
+  				'Menlo',
+  				'Consolas',
+  				'monospace'
+  			],
   			mono: [
-  				'var(--font-geist-mono)',
+  				'var(--font-red-hat-mono)',
+  				'ui-monospace',
+  				'Menlo',
+  				'Consolas',
   				'monospace'
   			]
   		},

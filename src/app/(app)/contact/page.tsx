@@ -15,7 +15,7 @@ export default function Contact() {
       <Section id="contact" title="Contact" className="pt-32">
         <AnimatedSection className="w-full flex flex-col items-center">
           <motion.div
-            className="md:text-lg lg:text-xl lg:px-2 mb-4 max-w-2xl text-gray-800 dark:text-gray-200"
+            className="lg:text-lg lg:px-2 mb-4 max-w-2xl text-gray-800 dark:text-gray-200"
             variants={itemVariants}
           >
             {/* <span className="text-primary-500 font-bold">
@@ -28,7 +28,7 @@ export default function Contact() {
             Feel free to reach out using the form below, or connect with me on{" "}
             <LinkButton
               href="https://github.com/benWozak"
-              className="md:text-lg lg:text-xl text-secondary-600 dark:text-secondary-500"
+              className="lg:text-lg text-secondary-600 dark:text-secondary-500"
               target="_blank"
             >
               GitHub
@@ -36,7 +36,7 @@ export default function Contact() {
             or{" "}
             <LinkButton
               href="https://linkedin.com/in/ben-wozak"
-              className="md:text-lg lg:text-xl text-secondary-600 dark:text-secondary-500"
+              className="lg:text-lg text-secondary-600 dark:text-secondary-500"
               target="_blank"
             >
               LinkedIn

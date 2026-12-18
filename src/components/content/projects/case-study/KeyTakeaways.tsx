@@ -4,7 +4,7 @@ import { Markdown } from "@/components/content/markdown/Markdown";
 export function KeyTakeaways({ items }: { items: string[] }) {
   return (
     <aside aria-labelledby="key-takeaways" className="rounded-xl bg-secondary-bg p-6 lg:p-8">
-      <h2 id="key-takeaways" className="mb-4 text-xl font-bold uppercase tracking-wider">
+      <h2 id="key-takeaways" className="mb-4 font-display text-sm font-normal uppercase tracking-[0.08em] lg:text-base">
         Key Takeaways
       </h2>
       <ul className="space-y-3">

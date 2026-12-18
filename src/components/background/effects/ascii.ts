@@ -64,7 +64,7 @@ export const createAscii: EffectFactory = (initial) => {
     glyphs = gfx.upload(drawGlyphs(monoFontStack()), false);
   };
 
-  // Draw now with whatever font is ready, then once more when Geist Mono is.
+  // Draw now with whatever font is ready, then once more when the site mono is.
   paint();
   void loadMonoFont(600).then(() => {
     if (!disposed && !gfx.gl.isContextLost()) paint();

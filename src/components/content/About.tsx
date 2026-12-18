@@ -26,14 +26,14 @@ export function About() {
           </div>
         </motion.div>
         <motion.div className='max-w-xl' variants={itemVariants}>
-          <p className='lg:text-lg mb-8'>
+          <p className='mb-8 text-[0.9375rem] leading-[1.5625rem] lg:text-base lg:leading-7'>
             I&apos;m a Software Developer specializing in building modern,
             user-friendly web applications that solve real-world problems. With
             experience working both in-office and remotely across western North
             America, I create scalable solutions that enhance user experience
             and drive business success.
           </p>
-          <p className='lg:text-lg mb-8'>
+          <p className='mb-8 text-[0.9375rem] leading-[1.5625rem] lg:text-base lg:leading-7'>
             Backed by years of industry experience building polished UIs for B2B
             SaaS platforms and high-traffic consumer websites, I help businesses
             turn complex ideas into intuitive, scalable software. Specializing

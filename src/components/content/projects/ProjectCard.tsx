@@ -26,7 +26,7 @@ export function ProjectCard({ project, priority = false }: Props) {
       <p className={cn("text-xs font-semibold uppercase tracking-widest", group.accentText)}>
         {group.label}<span aria-hidden="true"> · </span>{project.status}
       </p>
-      <h2 className="text-xl font-semibold leading-snug">
+      <h2 className="font-display text-lg font-normal leading-snug tracking-[-0.015em]">
         <Link
           href={`/projects/${project.slug}`}
           className="focus:outline-none after:absolute after:inset-0 after:content-['']"

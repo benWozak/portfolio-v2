@@ -114,7 +114,7 @@ function TimeBlock({
         {" – "}
         {end ? <time dateTime={end}>{formatMonth(end)}</time> : "Present"}
       </p>
-      <h3 className="text-lg lg:text-xl font-semibold text-gray-900 dark:text-white">
+      <h3 className="text-[1.0625rem] lg:text-lg font-semibold text-gray-900 dark:text-white">
         <span className="text-primary-700 dark:text-primary-400">{role}</span>{" "}
         <a
           href={url}
@@ -132,7 +132,7 @@ function TimeBlock({
         </a>
       </h3>
 
-      <p className="mt-1.5 max-w-prose font-normal text-gray-600 dark:text-gray-200 lg:mt-2">
+      <p className="mt-1.5 max-w-prose text-[0.9375rem] font-normal leading-[1.5625rem] text-gray-600 dark:text-gray-200 lg:mt-2">
         {description}
       </p>
     </motion.li>

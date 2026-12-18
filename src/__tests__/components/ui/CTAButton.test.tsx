@@ -199,7 +199,9 @@ describe('CTAButton Component', () => {
         'px-8',
         'py-2',
         'lg:px-16',
-        'lg:text-lg'
+        'text-sm',
+        'min-[360px]:text-[0.9375rem]',
+        'lg:text-base'
       )
     })
 
@@ -212,7 +214,7 @@ describe('CTAButton Component', () => {
 
       expect(screen.getByRole('link')).toHaveClass('flex-1', 'sm:flex-none')
       const span = screen.getByText('Fill Content')
-      expect(span).toHaveClass('px-3', 'py-2.5', 'sm:px-8', 'sm:py-2', 'lg:px-16')
+      expect(span).toHaveClass('px-2', 'min-[360px]:px-3', 'py-2.5', 'sm:px-8', 'sm:py-2', 'lg:px-16')
       expect(span).not.toHaveClass('px-8')
     })
 
@@ -224,7 +226,7 @@ describe('CTAButton Component', () => {
       )
 
       const span = screen.getByText('Compact Content')
-      expect(span).toHaveClass('px-6', 'py-2.5', 'sm:px-8', 'sm:py-2', 'lg:text-lg')
+      expect(span).toHaveClass('px-6', 'py-2.5', 'sm:px-8', 'sm:py-2', 'lg:text-base')
       expect(span).not.toHaveClass('lg:px-16')
     })
 

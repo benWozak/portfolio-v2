@@ -5,7 +5,7 @@ const SYSTEM = 'ui-monospace, Menlo, Consolas, monospace'
 
 function setFontVariable(value: string) {
   vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-    getPropertyValue: (name: string) => (name === '--font-geist-mono' ? value : ''),
+    getPropertyValue: (name: string) => (name === '--font-red-hat-mono' ? value : ''),
   } as unknown as CSSStyleDeclaration)
 }
 
@@ -16,9 +16,9 @@ function setFontApi(api: unknown) {
 describe('monoFontStack', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  it('puts Geist Mono first when the layout defines it', () => {
-    setFontVariable(" '__geistMono_abc123', '__geistMono_Fallback_abc123' ")
-    expect(monoFontStack()).toBe(`'__geistMono_abc123', '__geistMono_Fallback_abc123', ${SYSTEM}`)
+  it('puts the site mono first when the layout defines it', () => {
+    setFontVariable(" '__redHatMono_abc123', '__redHatMono_Fallback_abc123' ")
+    expect(monoFontStack()).toBe(`'__redHatMono_abc123', '__redHatMono_Fallback_abc123', ${SYSTEM}`)
   })
 
   it('falls back to the system monospace fonts when the variable is missing', () => {
@@ -34,15 +34,15 @@ describe('loadMonoFont', () => {
   })
 
   it('asks the browser to load the stack at the given weight', async () => {
-    setFontVariable("'__geistMono_abc123'")
+    setFontVariable("'__redHatMono_abc123'")
     const load = vi.fn().mockResolvedValue([])
     setFontApi({ load })
     await loadMonoFont(600)
-    expect(load).toHaveBeenCalledWith(`600 16px '__geistMono_abc123', ${SYSTEM}`)
+    expect(load).toHaveBeenCalledWith(`600 16px '__redHatMono_abc123', ${SYSTEM}`)
   })
 
   it('resolves even when loading fails', async () => {
-    setFontVariable("'__geistMono_abc123'")
+    setFontVariable("'__redHatMono_abc123'")
     setFontApi({ load: vi.fn().mockRejectedValue(new Error('network')) })
     await expect(loadMonoFont(400)).resolves.toBeUndefined()
   })

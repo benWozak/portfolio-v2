@@ -81,7 +81,7 @@ export const createSource: EffectFactory = (initial) => {
     cell = image.cell;
   };
 
-  // Draw now with whatever font is ready, then once more when Geist Mono is.
+  // Draw now with whatever font is ready, then once more when the site mono is.
   paint();
   void loadMonoFont(400).then(() => {
     if (!disposed && !gfx.gl.isContextLost()) paint();

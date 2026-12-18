@@ -8,7 +8,7 @@ export default function NotFound() {
     <section className="fixed inset-0 z-50 flex items-center justify-center bg-white dark:bg-gray-900">
       <div className="container flex flex-col items-center justify-center px-5 mx-auto">
         <div className="max-w-md text-center">
-          <h2 className="mb-8 font-extrabold text-9xl text-gray-600 dark:text-gray-400">
+          <h2 className="mb-8 font-display font-normal text-9xl text-gray-600 dark:text-gray-400">
             <span className="sr-only">Error</span>4🫥4
           </h2>
           <p className="text-2xl font-semibold md:text-4xl">

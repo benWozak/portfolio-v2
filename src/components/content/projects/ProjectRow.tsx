@@ -41,7 +41,7 @@ export function ProjectRow({ project, reverse = false }: Props) {
       <div className="flex flex-col gap-4 lg:col-span-2">
         <p className={cn("font-mono text-xs font-medium uppercase tracking-[0.14em]", group.accentText)}>{group.label}</p>
         <div className="flex flex-wrap items-center gap-3">
-          <h3 className="text-2xl font-bold lg:text-3xl">
+          <h3 className="font-display text-xl font-normal tracking-[-0.015em] lg:text-[1.625rem] lg:leading-9">
             <Link
               href={href}
               className="focus-ring rounded-sm decoration-primary decoration-2 underline-offset-[6px] hover:underline group-has-[[data-image-link]:hover]/row:underline"
@@ -51,14 +51,14 @@ export function ProjectRow({ project, reverse = false }: Props) {
           </h3>
           <Badge status={project.status} />
         </div>
-        <p className="text-gray-700 dark:text-gray-200 lg:text-lg">{project.description}</p>
+        <p className="text-[0.9375rem] leading-[1.5625rem] text-gray-700 dark:text-gray-200 lg:text-base lg:leading-7">{project.description}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
           <CTAButton href={href} compact>
             View project<span className="sr-only"> {project.name}</span>
           </CTAButton>
           <Link
             href={group.href}
-            className="group/all focus-ring inline-flex items-center gap-1.5 rounded-sm py-2.5 font-semibold decoration-primary decoration-2 underline-offset-[5px] hover:underline"
+            className="group/all focus-ring inline-flex items-center gap-1.5 rounded-sm py-2.5 text-[0.9375rem] font-semibold decoration-primary decoration-2 underline-offset-[5px] hover:underline"
           >
             {group.allLabel}
             <LuArrowRight

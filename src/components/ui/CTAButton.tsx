@@ -10,7 +10,8 @@ interface CTAButtonProps {
   external?: boolean;
   /**
    * For a row of buttons: below `sm` each takes an equal share of the row, with
-   * less side padding and a 44px height, so the labels stay on one line on a
+   * less side padding and a 44px height. Below 360px the padding and the label
+   * shrink once more, so a 13-character monospace label stays on one line on a
    * 320px screen.
    */
   fill?: boolean;
@@ -53,7 +54,7 @@ export function CTAButton({
   const spanPadding = compact
     ? "px-6 py-2.5 sm:px-8 sm:py-2"
     : fill
-      ? "px-3 py-2.5 sm:px-8 sm:py-2 lg:px-16"
+      ? "px-2 py-2.5 min-[360px]:px-3 sm:px-8 sm:py-2 lg:px-16"
       : "px-8 py-2 lg:px-16";
 
   return (
@@ -77,7 +78,8 @@ export function CTAButton({
       <span
         className={`
         relative w-full text-center transition-all duration-300
-        hover:text-primary-foreground z-20 lg:text-lg
+        hover:text-primary-foreground z-20
+        text-sm leading-6 min-[360px]:text-[0.9375rem] lg:text-base lg:leading-7
         ${spanPadding}
         `}
       >

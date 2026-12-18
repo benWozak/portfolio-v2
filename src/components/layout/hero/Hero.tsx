@@ -38,7 +38,7 @@ export function Hero() {
         </motion.p>
         <motion.h1
           variants={itemVariants}
-          className="text-4xl font-bold tracking-tight text-gray-800 dark:text-white md:text-5xl lg:text-7xl"
+          className="font-display text-[clamp(2.25rem,11vw,2.5rem)] font-normal leading-[1.15] tracking-[-0.025em] text-gray-800 dark:text-white md:text-5xl md:leading-[1.15] lg:text-[4rem] lg:leading-[4.5rem]"
         >
           Every layer
           <br />
@@ -47,7 +47,7 @@ export function Hero() {
         </motion.h1>
         <motion.p
           variants={itemVariants}
-          className="my-8 max-w-xl text-lg lg:text-xl lg:leading-[1.5] text-pretty text-gray-600 dark:text-gray-300"
+          className="my-8 max-w-xl text-base leading-[1.6875rem] lg:text-lg lg:leading-[1.875rem] text-pretty text-gray-600 dark:text-gray-300"
         >
           I build and modernize products from schema to screen, because users
           feel all of it.

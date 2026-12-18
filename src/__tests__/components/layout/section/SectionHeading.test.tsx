@@ -58,12 +58,14 @@ describe('SectionHeading Component', () => {
       const heading = screen.getByRole('heading', { level: 2 })
       expect(heading).toHaveClass(
         'inline-block',
-        'text-2xl',
-        'font-bold',
+        'font-display',
+        'text-sm',
+        'lg:text-lg',
+        'font-normal',
         'py-2',
         'lg:px-4',
         'uppercase',
-        'tracking-wider'
+        'tracking-[0.08em]'
       )
     })
 
@@ -150,14 +152,15 @@ describe('SectionHeading Component', () => {
       render(<SectionHeading title="contact" />)
       
       const heading = screen.getByRole('heading', { level: 2 })
-      expect(heading).toHaveClass('tracking-wider')
+      expect(heading).toHaveClass('tracking-[0.08em]')
     })
 
     it('uses correct font weight and size', () => {
       render(<SectionHeading title="work" />)
       
       const heading = screen.getByRole('heading', { level: 2 })
-      expect(heading).toHaveClass('text-2xl', 'font-bold')
+      expect(heading).toHaveClass('font-display', 'font-normal', 'text-sm', 'lg:text-lg')
+      expect(heading).not.toHaveClass('font-bold')
     })
   })
 
@@ -270,7 +273,7 @@ describe('SectionHeading Component', () => {
       const decorativeLine = container?.querySelector('.bg-primary')
       
       // Decorative line should not interfere with text readability
-      expect(heading).toHaveClass('text-2xl')
+      expect(heading).toHaveClass('lg:text-lg')
       expect(decorativeLine).toHaveClass('bg-primary')
     })
   })

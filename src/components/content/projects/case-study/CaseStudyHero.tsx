@@ -20,8 +20,8 @@ export function CaseStudyHero({ project }: { project: Project }) {
           {group.label}
         </Link>
       </div>
-      <h1 className="text-3xl font-bold tracking-tight lg:text-5xl">{project.name}</h1>
-      <p className="mt-4 max-w-3xl text-lg text-gray-600 dark:text-gray-300 lg:text-xl">{project.description}</p>
+      <h1 className="font-display text-[1.75rem] font-normal leading-9 tracking-[-0.02em] lg:text-[2.625rem] lg:leading-[3.25rem]">{project.name}</h1>
+      <p className="mt-4 max-w-3xl text-base leading-[1.6875rem] text-gray-600 dark:text-gray-300 lg:text-lg lg:leading-[1.875rem]">{project.description}</p>
       <ProjectImage
         image={project.image}
         sizes="(max-width: 1023px) 100vw, (max-width: 1535px) calc(100vw - 2rem), 1504px"

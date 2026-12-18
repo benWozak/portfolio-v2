@@ -40,14 +40,16 @@ describe('Hero Component', () => {
       expect(heading).toHaveTextContent('Every layer')
       expect(heading).toHaveTextContent('is user-facing.')
       expect(heading).toHaveClass(
-        'text-4xl',
-        'font-bold',
-        'tracking-tight',
+        'font-display',
+        'font-normal',
+        'tracking-[-0.025em]',
         'text-gray-800',
         'dark:text-white',
         'md:text-5xl',
-        'lg:text-7xl'
+        'lg:text-[4rem]'
       )
+      // Audiowide has one weight; a bold class would be drawn as a fake bold.
+      expect(heading).not.toHaveClass('font-bold'      )
     })
 
     it('renders primary text with highlighted span', () => {
@@ -65,8 +67,8 @@ describe('Hero Component', () => {
       expect(description).toHaveClass(
         'my-8',
         'max-w-xl',
-        'text-lg',
-        'lg:text-xl',
+        'text-base',
+        'lg:text-lg',
         'text-gray-600',
         'dark:text-gray-300'
       )

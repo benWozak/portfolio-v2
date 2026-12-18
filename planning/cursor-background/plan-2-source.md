@@ -613,3 +613,12 @@ Asked for by the owner after Stage 3, built outside the task list above. Committ
 - **Not changed:** how much the cursor uncovers. That is `HEAT` in `effects/source.ts` (`radius` for the width of the trail, `cool` for how fast it closes) and `GAIN` for strength.
 - **Alias.** The five relative imports of `src/components/ui` (`../ui`, `../../ui`) now use the existing `@/components/ui` alias, and so does the Hero excerpt. No new alias was added to `tsconfig.json`.
 
+
+## Follow-up 2026-12-17: anonymous excerpts
+
+Asked for by the owner, who chose "only hide the origin" over mangling the code. `BACKGROUND_EFFECT` is back to `"source"` (it was `"ascii"` from 2026-12-09).
+
+- **No file paths.** The `// src/...` comment above each excerpt is gone. The test that checked every named file exists is replaced by one that fails if a line names a `src/` path or a source file.
+- **Generic names, no site copy.** The excerpts keep their shape and stay readable, but the names are generic (`Banner`, `TopBar`, `Backdrop`, `getItems`, `createTicker`, `trailStamps`), and the hero's headline, tagline and button labels are now props. The description comments that remain say what the code does without naming this site's parts.
+- **Contact route removed.** The excerpt of the Turnstile verification route is gone; nothing replaces it. `SOURCE_LINES` is now 290 lines (the test's floor is 180).
+- **Not changed:** the tokenizer, the column layout and the effect itself.

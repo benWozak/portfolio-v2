@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Node-only: one test checks the named files on disk, and none needs a DOM.
+// Node-only: nothing here needs a DOM.
 import { describe, it, expect } from 'vitest'
 import { SOURCE_LINES, sourceLine, tokenize } from '@/components/background/effects/sourceText'
 
@@ -83,11 +83,11 @@ describe('SOURCE_LINES', () => {
     expect(SOURCE_LINES.length).toBeGreaterThanOrEqual(180)
   })
 
-  it('names the file each excerpt comes from, and every named file exists', async () => {
-    const { existsSync } = await import('node:fs')
-    const paths = SOURCE_LINES.filter((line) => line.startsWith('// src/')).map((line) => line.slice(3))
-    expect(paths.length).toBeGreaterThanOrEqual(6)
-    for (const path of paths) expect(existsSync(path), path).toBe(true)
+  it('names no file: the excerpts must not point back at this repo', () => {
+    for (const line of SOURCE_LINES) {
+      expect(line).not.toMatch(/\bsrc\//)
+      expect(line).not.toMatch(/\.(tsx?|mjs|json)\b/)
+    }
   })
 
   it('fits the 54-character column the effect lays text out in', () => {

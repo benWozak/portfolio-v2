@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 365, // 1 year
   },
   experimental: {
+    // Security-only upgrade reminders from `next dev` / `next build`.
+    agentUpgrade: 'security',
     optimizePackageImports: ['@/components'],
   },
   async redirects() {

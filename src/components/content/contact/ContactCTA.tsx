@@ -6,21 +6,25 @@ import { CTAButton } from "@/components/ui";
 
 function ContactCTA() {
   return (
-    <section>
-      <AnimatedSection className="px-4">
-        <div className="container flex flex-col items-center px-4 py-12 mx-auto text-center">
-          <h2 className="max-w-2xl mx-auto text-2xl font-semibold tracking-tight text-gray-800 xl:text-3xl dark:text-white">
+    <section className="w-full max-w-5xl px-4 xl:px-0">
+      <AnimatedSection>
+        <div className="flex flex-col items-center pt-12 pb-16 text-center lg:pt-16 lg:pb-24">
+          <h2 className="max-w-[50rem] text-balance text-3xl font-bold tracking-tight text-gray-800 dark:text-white lg:text-5xl lg:leading-[3.25rem]">
             Bring your idea or business to the{" "}
-            <span className="text-primary-500">next level.</span>
+            {/* 3.7:1 on the light background; primary-500 is 2.95:1 there */}
+            <span className="text-primary dark:text-primary-500">next level.</span>
           </h2>
 
-          <p className="max-w-2xl mt-6 text-center text-gray-500 dark:text-gray-300">
+          <p className="mt-6 max-w-xl text-gray-600 dark:text-gray-300 lg:text-lg">
             Your vision, expertly developed - from concept to completion.
             Transforming innovative ideas into impactful digital experiences.
           </p>
 
-          <div className="inline-flex mt-6 w-auto">
-            <CTAButton href="/contact">Get In Touch</CTAButton>
+          <div className="mt-8 inline-flex">
+            {/* min-h-11: a 44px touch target below lg, where the label is 16px */}
+            <CTAButton href="/contact" className="min-h-11">
+              Get in touch
+            </CTAButton>
           </div>
         </div>
       </AnimatedSection>

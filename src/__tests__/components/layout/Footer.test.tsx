@@ -70,7 +70,7 @@ describe('Footer Component', () => {
       const currentYear = new Date().getFullYear()
       const copyright = screen.getByText(new RegExp(`© ${currentYear} Ben Wozak\\. All rights reserved\\.`))
       expect(copyright).toBeInTheDocument()
-      expect(copyright.tagName).toBe('SUB')
+      expect(copyright.tagName).toBe('P')
     })
   })
 

@@ -18,9 +18,10 @@ function AboutGlobe() {
 export function About() {
   return (
     <Section id='about' title='About Me'>
-      <AnimatedSection className='flex gap-12 flex-col lg:flex-row mb-4 px-4 lg:px-2'>
-        <motion.div variants={itemVariants}>
-          <div className='relative flex size-full max-w-lg items-center justify-center overflow-hidden px-40 py-44 md:pt-8 md:pb-60'>
+      <AnimatedSection className='mb-4 flex flex-col gap-12 lg:flex-row lg:gap-16'>
+        <motion.div className='lg:shrink-0' variants={itemVariants}>
+          {/* Sized by width and aspect ratio, not padding, so it shrinks on a 320px screen. */}
+          <div className='relative aspect-square w-full max-w-lg overflow-hidden md:aspect-auto md:h-[17rem] lg:h-[25rem] lg:w-96'>
             <AboutGlobe />
           </div>
         </motion.div>
@@ -36,9 +37,9 @@ export function About() {
             Backed by years of industry experience building polished UIs for B2B
             SaaS platforms and high-traffic consumer websites, I help businesses
             turn complex ideas into intuitive, scalable software. Specializing
-            in <span className='text-primary-500 font-bold'>TypeScript</span>{" "}
+            in <span className='text-primary-700 dark:text-primary-400 font-bold'>TypeScript</span>{" "}
             and modern frontend technologies like{" "}
-            <span className='text-primary-500 font-bold'>React</span>, I deliver
+            <span className='text-primary-700 dark:text-primary-400 font-bold'>React</span>, I deliver
             clean, responsive interfaces that elevate user experience and drive
             results.
           </p>

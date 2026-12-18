@@ -11,9 +11,14 @@ interface CTAButtonProps {
   /**
    * For a row of buttons: below `sm` each takes an equal share of the row, with
    * less side padding and a 44px height, so the labels stay on one line on a
-   * 360px screen.
+   * 320px screen.
    */
   fill?: boolean;
+  /**
+   * For a button that shares a narrow column with a link: the side padding stays
+   * at 2rem on large screens, and below `sm` the button is 44px tall.
+   */
+  compact?: boolean;
 }
 
 export function CTAButton({
@@ -23,12 +28,16 @@ export function CTAButton({
   type = "primary",
   external = false,
   fill = false,
+  compact = false,
 }: CTAButtonProps) {
   const buttonStyles =
     type === "primary"
       ? `
       bg-primary-700 text-primary-foreground
+      border border-transparent
       after:bg-secondary-900
+      transition-colors duration-300
+      hover:border-secondary-900
     `
       : `
       bg-transparent border border-neutral-800 text-neutral-800
@@ -37,6 +46,15 @@ export function CTAButton({
       transition-colors duration-300
       hover:border-transparent
     `;
+
+  // The transparent border on the primary type matches the secondary's 1px
+  // border, so the two are the same height side by side or stacked. The hover
+  // sweep stops at the padding edge, so the border takes its colour on hover.
+  const spanPadding = compact
+    ? "px-6 py-2.5 sm:px-8 sm:py-2"
+    : fill
+      ? "px-3 py-2.5 sm:px-8 sm:py-2 lg:px-16"
+      : "px-8 py-2 lg:px-16";
 
   return (
     <Link
@@ -59,8 +77,8 @@ export function CTAButton({
       <span
         className={`
         relative w-full text-center transition-all duration-300
-        hover:text-primary-foreground z-20 lg:px-16 lg:text-lg
-        ${fill ? "px-4 py-2.5 sm:px-8 sm:py-2" : "px-8 py-2"}
+        hover:text-primary-foreground z-20 lg:text-lg
+        ${spanPadding}
         `}
       >
         {children}

@@ -28,6 +28,17 @@ describe('ProjectRow', () => {
     expect(screen.getByRole('link', { name: 'All personal projects' })).toHaveAttribute('href', '/projects/personal')
   })
 
+  it('links the name to the project, and the screenshot too without adding a tab stop', () => {
+    const { container } = render(<ProjectRow project={project} />)
+    expect(screen.getByRole('link', { name: 'Demo App' })).toHaveAttribute('href', '/projects/demo-app')
+    const imageLink = container.querySelector('[data-image-link]')!
+    expect(imageLink).toHaveAttribute('href', '/projects/demo-app')
+    expect(imageLink).toHaveAttribute('tabindex', '-1')
+    expect(imageLink).toHaveAttribute('aria-hidden', 'true')
+    // name, button and group link; the screenshot link is not announced
+    expect(screen.getAllByRole('link')).toHaveLength(3)
+  })
+
   it('shows the group eyebrow, name, status badge, description and image', () => {
     render(<ProjectRow project={project} />)
     expect(screen.getByText('Personal')).toBeInTheDocument()

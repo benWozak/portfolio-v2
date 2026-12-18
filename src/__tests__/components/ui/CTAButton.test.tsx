@@ -212,8 +212,26 @@ describe('CTAButton Component', () => {
 
       expect(screen.getByRole('link')).toHaveClass('flex-1', 'sm:flex-none')
       const span = screen.getByText('Fill Content')
-      expect(span).toHaveClass('px-4', 'py-2.5', 'sm:px-8', 'sm:py-2', 'lg:px-16')
+      expect(span).toHaveClass('px-3', 'py-2.5', 'sm:px-8', 'sm:py-2', 'lg:px-16')
       expect(span).not.toHaveClass('px-8')
+    })
+
+    it('keeps the narrow side padding on large screens when compact is set', () => {
+      render(
+        <CTAButton href="/compact" compact>
+          Compact Content
+        </CTAButton>
+      )
+
+      const span = screen.getByText('Compact Content')
+      expect(span).toHaveClass('px-6', 'py-2.5', 'sm:px-8', 'sm:py-2', 'lg:text-lg')
+      expect(span).not.toHaveClass('lg:px-16')
+    })
+
+    it('gives the primary type a transparent border, so it is as tall as the secondary', () => {
+      render(<CTAButton href="/primary">Primary Content</CTAButton>)
+
+      expect(screen.getByRole('link')).toHaveClass('border', 'border-transparent')
     })
 
     it('does not stretch without fill', () => {

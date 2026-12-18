@@ -15,31 +15,34 @@ const SIZE_VARIANTS = {
   xl: 48,
 };
 
+// The padding widens the hit area to 40px; the negative margin keeps the icon where it was.
+const LINK_CLASS =
+  "focus-ring -m-2 block rounded-md p-2 text-foreground/70 transition-colors hover:text-primary-500";
+
 export function Socials({ size }: Props) {
+  const iconSize = size ? SIZE_VARIANTS[size] : 24;
   return (
     <div className="flex flex-wrap gap-4 justify-center max-w-2xl">
       <div className="w-6 h-6">
         <Link
           href="https://github.com/benWozak"
           target="_blank"
-          aria-label="github"
+          rel="noopener noreferrer"
+          aria-label="GitHub (opens in a new tab)"
+          className={LINK_CLASS}
         >
-          <SiGithub
-            size={size ? SIZE_VARIANTS[size] : 24}
-            className="text-foreground/70 hover:text-primary-500 transition-all"
-          />
+          <SiGithub size={iconSize} aria-hidden="true" />
         </Link>
       </div>
       <div className="w-6 h-6">
         <Link
           href="https://linkedin.com/in/ben-wozak"
           target="_blank"
-          aria-label="linkedin"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn (opens in a new tab)"
+          className={LINK_CLASS}
         >
-          <FaLinkedin
-            size={size ? SIZE_VARIANTS[size] : 24}
-            className="text-foreground/70 hover:text-primary-500 transition-all"
-          />
+          <FaLinkedin size={iconSize} aria-hidden="true" />
         </Link>
       </div>
     </div>

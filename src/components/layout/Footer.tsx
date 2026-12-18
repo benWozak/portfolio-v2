@@ -40,9 +40,9 @@ export function Footer() {
           })}
         </ul>
         <Socials size="md" />
-        <sub className="mt-4">
+        <p className="mt-4 text-xs text-foreground/70">
           © {new Date().getFullYear()} Ben Wozak. All rights reserved.
-        </sub>
+        </p>
       </div>
     </footer>
   );

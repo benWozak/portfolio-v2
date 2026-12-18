@@ -15,7 +15,7 @@ export default function Contact() {
       <Section id="contact" title="Contact" className="pt-32">
         <AnimatedSection className="w-full flex flex-col items-center">
           <motion.div
-            className="md:text-lg lg:text-xl lg:px-2 mb-4 px-4 max-w-2xl text-gray-800 dark:text-gray-200"
+            className="md:text-lg lg:text-xl lg:px-2 mb-4 max-w-2xl text-gray-800 dark:text-gray-200"
             variants={itemVariants}
           >
             {/* <span className="text-primary-500 font-bold">
@@ -44,7 +44,7 @@ export default function Contact() {
             .
           </motion.div>
 
-          <motion.div className="w-full px-4 lg:px-0" variants={itemVariants}>
+          <motion.div className="w-full" variants={itemVariants}>
             <ContactForm />
           </motion.div>
         </AnimatedSection>

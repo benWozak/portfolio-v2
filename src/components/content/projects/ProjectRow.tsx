@@ -30,10 +30,10 @@ export function ProjectRow({ project, reverse = false }: Props) {
         </div>
         <p className="text-gray-700 dark:text-gray-200 lg:text-lg">{project.description}</p>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row lg:flex-col">
-          <CTAButton href={`/projects/${project.slug}`}>
+          <CTAButton href={`/projects/${project.slug}`} fill>
             View project<span className="sr-only"> {project.name}</span>
           </CTAButton>
-          <CTAButton type="secondary" href={group.href}>
+          <CTAButton type="secondary" href={group.href} fill>
             {group.allLabel}
           </CTAButton>
         </div>

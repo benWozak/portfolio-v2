@@ -4,7 +4,7 @@
 // directly, so there is no blur pass and nothing shimmers during a scroll.
 import type { Target } from "../gl";
 import type { EffectContext } from "../types";
-import type { Scroll, Zone } from "./zones";
+import type { Zone } from "./zones";
 
 /** Width of the soft edge, in CSS pixels. The Gaussian's sigma is half of it. */
 export const FEATHER = 10.5;
@@ -12,18 +12,17 @@ export const FEATHER = 10.5;
 export const PAD = 3 + FEATHER / 2;
 /** Mask pixels per CSS pixel. */
 const SCALE = 0.5;
-/** left, top, right, bottom, fixed. */
-const FLOATS_PER_ZONE = 5;
+/** left, top, right, bottom. */
+const FLOATS_PER_ZONE = 4;
 
 // Places one quad round each rectangle, three sigmas wider so the soft edge
 // fits. All positions are in CSS pixels from the viewport's top-left corner.
 const VERTEX = `#version 300 es
 layout(location = 0) in vec4 aRect;
-layout(location = 1) in float aFixed;
-uniform vec2 view, scroll; uniform float sigma;
+uniform vec2 view; uniform float sigma;
 out vec2 vAt; flat out vec4 vRect;
 void main() {
-  vRect = aRect - scroll.xyxy * (1. - aFixed);
+  vRect = aRect;
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
   vAt = mix(vRect.xy - 3. * sigma, vRect.zw + 3. * sigma, corner);
   vec2 uv = vAt / view;
@@ -47,36 +46,26 @@ void main() {
 export function packZones(zones: readonly Zone[]): Float32Array<ArrayBuffer> {
   const packed = new Float32Array(zones.length * FLOATS_PER_ZONE);
   zones.forEach((zone, index) => {
-    packed.set(
-      [zone.left - PAD, zone.top - PAD, zone.right + PAD, zone.bottom + PAD, zone.fixed ? 1 : 0],
-      index * FLOATS_PER_ZONE
-    );
+    packed.set([zone.left - PAD, zone.top - PAD, zone.right + PAD, zone.bottom + PAD], index * FLOATS_PER_ZONE);
   });
   return packed;
 }
 
 /** Whether any padded zone touches a viewport of `width` by `height` CSS pixels. */
-export function anyOnScreen(zones: readonly Zone[], scroll: Scroll, width: number, height: number): boolean {
-  return zones.some((zone) => {
-    const x = zone.fixed ? 0 : scroll.x;
-    const y = zone.fixed ? 0 : scroll.y;
-    return (
-      zone.right + PAD - x > 0 &&
-      zone.left - PAD - x < width &&
-      zone.bottom + PAD - y > 0 &&
-      zone.top - PAD - y < height
-    );
-  });
+export function anyOnScreen(zones: readonly Zone[], width: number, height: number): boolean {
+  return zones.some(
+    (zone) => zone.right + PAD > 0 && zone.left - PAD < width && zone.bottom + PAD > 0 && zone.top - PAD < height
+  );
 }
 
 export interface Mask {
   texture(): Target;
   /**
-   * Bring the mask up to date; draws only when something changed. `zones` is
-   * compared by identity. True when a zone is on screen; when false the mask's
+   * Bring the mask up to date; draws only when `zones` is a different array
+   * from last time. True when a zone is on screen; when false the mask's
    * contents are out of date and must not be used.
    */
-  update(zones: readonly Zone[], scroll: Scroll): boolean;
+  update(zones: readonly Zone[]): boolean;
   resize(context: EffectContext): void;
   dispose(): void;
 }
@@ -102,26 +91,20 @@ export function createMask(context: EffectContext): Mask {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride, 0);
   gl.vertexAttribDivisor(0, 1);
-  gl.enableVertexAttribArray(1);
-  gl.vertexAttribPointer(1, 1, gl.FLOAT, false, stride, 4 * Float32Array.BYTES_PER_ELEMENT);
-  gl.vertexAttribDivisor(1, 1);
   gl.bindVertexArray(null);
 
-  let uploaded: readonly Zone[] | null = null;
-  /** The scroll offset the last answer was worked out for; null forces a new one. */
-  let drawnAt: Scroll | null = null;
+  /** The zones the mask was last brought up to date for; null forces a new answer. */
+  let current: readonly Zone[] | null = null;
   let onScreen = false;
 
   const upload = (zones: readonly Zone[]) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, instances);
     gl.bufferData(gl.ARRAY_BUFFER, packZones(zones), gl.DYNAMIC_DRAW);
-    uploaded = zones;
   };
 
-  const draw = (count: number, scroll: Scroll) => {
+  const draw = (count: number) => {
     gfx.select(program);
     gfx.f2("view", view.width, view.height);
-    gfx.f2("scroll", scroll.x, scroll.y);
     gfx.f1("sigma", FEATHER / 2);
     // Leaves the target bound, with its viewport set.
     gfx.wipe(target);
@@ -136,19 +119,20 @@ export function createMask(context: EffectContext): Mask {
 
   return {
     texture: () => target,
-    update(zones, scroll) {
-      const remeasured = zones !== uploaded;
-      if (!remeasured && drawnAt?.x === scroll.x && drawnAt.y === scroll.y) return onScreen;
-      if (remeasured) upload(zones);
-      onScreen = anyOnScreen(zones, scroll, view.width, view.height);
-      if (onScreen) draw(zones.length, scroll);
-      drawnAt = scroll;
+    update(zones) {
+      if (zones === current) return onScreen;
+      current = zones;
+      onScreen = anyOnScreen(zones, view.width, view.height);
+      if (onScreen) {
+        upload(zones);
+        draw(zones.length);
+      }
       return onScreen;
     },
     resize(next) {
       gfx.free(target);
       target = allocate(next);
-      drawnAt = null;
+      current = null;
     },
     dispose() {
       gfx.free(target);

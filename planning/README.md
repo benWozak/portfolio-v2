@@ -14,5 +14,5 @@ A cursor-driven animated background behind every page, with three effects the ow
 | [cursor-background/plan-3-ascii.md](cursor-background/plan-3-ascii.md) | Stage 3: ASCII ink, and the CLAUDE.md entry | Done 2026-12-03, committed as `da05ac6` |
 | [cursor-background/prototype.html](cursor-background/prototype.html) | The approved look. Open in a browser; the bar at the bottom switches effects and themes. Only `circuit`, `source` and `ascii` are in scope | Reference |
 | [cursor-background/shoot.mjs](cursor-background/shoot.mjs) | Screenshot harness: drives headless Chrome with a simulated cursor | Tool |
-| [cursor-background/quiet-zones-design.md](cursor-background/quiet-zones-design.md) | Quiet zones: the effect blurs and dims where it passes behind text | Awaiting owner review (2026-12-29) |
+| [cursor-background/quiet-zones-design.md](cursor-background/quiet-zones-design.md) | Quiet zones: the effect blurs and dims where it passes behind text | Approved and built 2026-12-29 on `feat/quiet-zones`; owner's browser, Safari and phone check still to do |
 | [cursor-background/quiet-zones-prototype.html](cursor-background/quiet-zones-prototype.html) | The approved look for quiet zones. Open in a browser; its defaults are the approved values | Reference |

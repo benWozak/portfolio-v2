@@ -10,7 +10,6 @@ function host(overrides: Partial<ZoneHost> = {}): ZoneHost {
     lines: () => [LINE],
     box: () => EVERYWHERE,
     visible: () => true,
-    scroll: () => ({ x: 0, y: 0 }),
     ...overrides,
   }
 }
@@ -29,7 +28,7 @@ describe('measureZones', () => {
     const lines = [LINE, rect(10, 40, 60, 60)]
     const zones = measureZones(page('<h1>Title</h1><p>Some <b>bold</b></p>'), host({ lines: () => lines }))
     expect(zones).toHaveLength(6)
-    expect(zones[1]).toEqual({ ...lines[1], fixed: false })
+    expect(zones[1]).toEqual(lines[1])
   })
 
   it('skips text nodes that are only whitespace', () => {
@@ -44,17 +43,11 @@ describe('measureZones', () => {
     expect(zones).toHaveLength(1)
   })
 
-  it('stores rectangles in page coordinates', () => {
-    const [zone] = measureZones(page('<p>Text</p>'), host({ scroll: () => ({ x: 5, y: 300 }) }))
-    expect(zone).toEqual({ left: 15, top: 320, right: 115, bottom: 340, fixed: false })
-  })
-
-  it('flags text under data-quiet-fixed and leaves it in viewport coordinates', () => {
-    const [zone] = measureZones(
-      page('<header data-quiet-fixed><nav><a>About</a></nav></header>'),
-      host({ scroll: () => ({ x: 5, y: 300 }) })
-    )
-    expect(zone).toEqual({ ...LINE, fixed: true })
+  it('leaves rectangles in viewport coordinates, as plain objects', () => {
+    const line = new DOMRect(10, 20, 100, 20)
+    const [zone] = measureZones(page('<p>Text</p>'), host({ lines: () => [line] }))
+    expect(zone).toEqual({ left: 10, top: 20, right: 110, bottom: 40 })
+    expect(zone).not.toBe(line)
   })
 
   it('drops rectangles under 2px in either direction', () => {

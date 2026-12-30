@@ -1,6 +1,6 @@
 # Cursor background quiet zones: design
 
-Date: 2026-12-29. Status: awaiting owner review.
+Date: 2026-12-29. Status: approved by the owner and built the same day. The build differs from the text below in the ways listed under Implementation notes; the first note replaces how text is measured and how scrolling is handled.
 
 ## Goal
 
@@ -160,10 +160,10 @@ One stage, one checkpoint. At the checkpoint the gate is green, `BACKGROUND_EFFE
 
 Added 2026-12-29, where the build differs from the text above.
 
+- **Measured on every scroll frame (owner's decision after review).** The design stored zones in page coordinates, re-measured only every 250 ms and moved them with a scroll offset in the mask's shader. That left the project page's `sticky` sidebar wrong: while stuck, its zones scrolled away with the page and snapped back at the next measurement. Measuring turned out to cost about 0.2 ms a pass on the production build (home, a project page, the project list and contact, in headless Chrome on the owner's Mac), so the build now measures on every frame in which the scroll position has changed, and every 250 ms otherwise. Zones are plain viewport rectangles. The scroll offset in the mask, the `fixed` flag on a zone and the `data-quiet-fixed` attribute on the header are all gone: fixed, sticky and scrolling text are handled the same way. The mask redraws once per measurement. A phone pays the measurement on every frame of a finger scroll; that has not been timed on a real phone.
 - **Clipped text.** The 2 px rule does not catch screen-reader-only text: a `Range` reports it at its full laid-out width, not its 1 px box. `measureZones` therefore also drops a line whose middle lies outside its parent element's box, which covers the lines past a line clamp too. `ZoneHost` has a `box` method for this. The 2 px rule stays.
 - **Browser zoom.** On a 1x display zoom changes the pixel ratio and the CSS size together and leaves the canvas's backing size as it was, so the engine saw no resize and the zones would have been misplaced. `applySize` now also reports a changed pixel ratio, which makes the effect reconfigure on zoom as well.
 - **A failed resize.** If the targets cannot be reallocated, the engine drops the quiet zones and carries on without them, as it does when they cannot be created.
 - **`gl.ts`.** Besides `output` and the mipmapped `picture` target, it gained `mask` (the single-channel target), `mipmaps`, and an optional vertex shader for `program`.
 - **Mask accuracy.** For the same rectangles the computed mask is within 2/255 of the prototype's canvas shadows, so `PAD` is unchanged.
 - **Buttons.** The prototype gave its two buttons a zone the shape of their box. The site follows the "per line" decision, so an outlined button is quiet behind its label only.
-- **Sticky elements.** The project page's sidebar is `sticky`, which is neither fixed nor moving with the page. While it is stuck its zones scroll away with the page and snap back at the next measurement, up to 250 ms later.

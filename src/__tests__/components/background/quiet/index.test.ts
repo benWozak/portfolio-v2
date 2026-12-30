@@ -5,7 +5,7 @@ import type { Zone } from '@/components/background/quiet/zones'
 import type { EffectContext } from '@/components/background/types'
 import { recordingGl } from '../fakeGl'
 
-const ON_SCREEN: Zone = { left: 10, top: 10, right: 100, bottom: 30, fixed: false }
+const ON_SCREEN: Zone = { left: 10, top: 10, right: 100, bottom: 30 }
 const BELOW: Zone = { ...ON_SCREEN, top: 5000, bottom: 5020 }
 
 function setup(zones: Zone[] = [ON_SCREEN]) {
@@ -13,8 +13,9 @@ function setup(zones: Zone[] = [ON_SCREEN]) {
   const gfx = createGfx(fake.gl)
   const context: EffectContext = { gfx, width: 800, height: 600, dpr: 1, theme: 'dark' }
   let now = 0
+  let scroll = { x: 0, y: 0 }
   const measure = vi.fn(() => [...zones])
-  const quiet = createQuietZones(context, { now: () => now, measure, scroll: () => ({ x: 0, y: 0 }) })
+  const quiet = createQuietZones(context, { now: () => now, measure, scroll: () => scroll })
   fake.reset()
   return {
     ...fake,
@@ -23,6 +24,9 @@ function setup(zones: Zone[] = [ON_SCREEN]) {
     measure,
     wait(ms: number) {
       now += ms
+    },
+    scrollTo(x: number, y: number) {
+      scroll = { x, y }
     },
     /** One engine frame. Returns the framebuffer the effect's draw landed in; null is the canvas. */
     frame() {
@@ -45,6 +49,29 @@ describe('createQuietZones', () => {
     wait(1)
     frame()
     expect(measure).toHaveBeenCalledTimes(2)
+  })
+
+  it('measures again on every frame the page has scrolled, either way', () => {
+    const { frame, measure, scrollTo } = setup()
+    frame()
+    scrollTo(0, 40)
+    frame()
+    expect(measure).toHaveBeenCalledTimes(2)
+    frame()
+    expect(measure).toHaveBeenCalledTimes(2)
+    scrollTo(12, 40)
+    frame()
+    expect(measure).toHaveBeenCalledTimes(3)
+  })
+
+  it('redraws the mask for each new measurement', () => {
+    const { frame, scrollTo, count } = setup()
+    frame()
+    frame()
+    expect(count('drawArraysInstanced')).toBe(1)
+    scrollTo(0, 40)
+    frame()
+    expect(count('drawArraysInstanced')).toBe(2)
   })
 
   it('measures again after a resize', () => {

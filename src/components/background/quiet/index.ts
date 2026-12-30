@@ -4,13 +4,19 @@
 import type { EffectContext } from "../types";
 import { createCompose } from "./compose";
 import { createMask } from "./mask";
-import { browserZoneHost, measureZones, type Scroll, type Zone } from "./zones";
+import { browserZoneHost, measureZones, type Zone } from "./zones";
 
 /**
- * How long a measurement is reused, in milliseconds. Measuring again this often
- * picks up route changes, font swaps and sections fading in without watching for them.
+ * How long a measurement is reused while the page is not scrolling, in
+ * milliseconds. Measuring again this often picks up route changes, font swaps
+ * and sections fading in without watching for them.
  */
 const MEASURE_INTERVAL_MS = 250;
+
+export interface Scroll {
+  x: number;
+  y: number;
+}
 
 export interface QuietZones {
   /** Before effect.draw. Re-measures if due, updates the mask, and redirects output when a zone is on screen. */
@@ -25,7 +31,9 @@ export interface QuietZones {
 export interface QuietHost {
   /** Milliseconds, monotonic. */
   now(): number;
+  /** The lines of text on the page, in viewport coordinates. */
   measure(): Zone[];
+  /** Read every frame, only to tell whether the page has moved. */
   scroll(): Scroll;
 }
 
@@ -42,13 +50,25 @@ export function createQuietZones(context: EffectContext, host: QuietHost = brows
   const compose = createCompose(context);
 
   let zones: Zone[] = [];
-  let measuredAt: number | null = null;
+  /** When and where the page was last measured; null forces a new measurement. */
+  let measured: { at: number; scroll: Scroll } | null = null;
   let redirected = false;
 
+  // Zones are in viewport coordinates, so every scroll makes them stale. Measuring
+  // on each frame the page has moved keeps them on the text whatever it is doing:
+  // scrolling, fixed like the header, or sticky like a project page's sidebar.
   const measureIfDue = () => {
     const now = host.now();
-    if (measuredAt !== null && now - measuredAt < MEASURE_INTERVAL_MS) return;
-    measuredAt = now;
+    const scroll = host.scroll();
+    if (
+      measured !== null &&
+      measured.scroll.x === scroll.x &&
+      measured.scroll.y === scroll.y &&
+      now - measured.at < MEASURE_INTERVAL_MS
+    ) {
+      return;
+    }
+    measured = { at: now, scroll };
     try {
       zones = host.measure();
     } catch {
@@ -59,7 +79,7 @@ export function createQuietZones(context: EffectContext, host: QuietHost = brows
   return {
     begin() {
       measureIfDue();
-      redirected = mask.update(zones, host.scroll());
+      redirected = mask.update(zones);
       if (redirected) gfx.output(compose.picture());
     },
     end() {
@@ -71,7 +91,7 @@ export function createQuietZones(context: EffectContext, host: QuietHost = brows
     resize(next) {
       mask.resize(next);
       compose.resize(next);
-      measuredAt = null;
+      measured = null;
     },
     dispose() {
       mask.dispose();

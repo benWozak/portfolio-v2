@@ -62,7 +62,7 @@ describe('Hero Component', () => {
     it('renders description paragraph', () => {
       render(<Hero />)
       
-      const description = screen.getByText(/modernize products from schema to screen/)
+      const description = screen.getByText(/modernize products from schema to viewport/)
       expect(description).toBeInTheDocument()
       expect(description).toHaveClass(
         'my-8',
@@ -178,7 +178,7 @@ describe('Hero Component', () => {
       
       // All main elements should be present and wrapped for animation
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-      expect(screen.getByText(/modernize products from schema to screen/)).toBeInTheDocument()
+      expect(screen.getByText(/modernize products from schema to viewport/)).toBeInTheDocument()
       expect(screen.getByTestId('cta-button-primary').parentElement).toBeInTheDocument()
       expect(screen.getByTestId('tech-orbit').parentElement).toBeInTheDocument()
     })
@@ -197,7 +197,7 @@ describe('Hero Component', () => {
       
       // Text container should contain heading, description, and buttons
       expect(textContainer).toContainElement(screen.getByRole('heading'))
-      expect(textContainer).toContainElement(screen.getByText(/modernize products from schema to screen/))
+      expect(textContainer).toContainElement(screen.getByText(/modernize products from schema to viewport/))
       expect(textContainer).toContainElement(screen.getByTestId('cta-button-primary'))
     })
 
@@ -215,7 +215,7 @@ describe('Hero Component', () => {
     it('keeps the role out of the description', () => {
       render(<Hero />)
 
-      const description = screen.getByText(/modernize products from schema to screen/)
+      const description = screen.getByText(/modernize products from schema to viewport/)
       expect(description).not.toHaveTextContent('Full-stack product engineer')
     })
   })
@@ -262,7 +262,7 @@ describe('Hero Component', () => {
     it('applies dark mode classes to description', () => {
       render(<Hero />)
       
-      const description = screen.getByText(/modernize products from schema to screen/)
+      const description = screen.getByText(/modernize products from schema to viewport/)
       expect(description).toHaveClass('text-gray-600', 'dark:text-gray-300')
     })
 

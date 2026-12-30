@@ -1,10 +1,12 @@
 // The cursor background's engine: owns the WebGL2 context on one canvas, keeps
 // its backing size in step with its CSS size, feeds the cursor's movement to
-// the effect once per frame, and stops drawing when there is nothing to show.
+// the effect once per frame, softens the picture behind text (quiet/), and
+// stops drawing when there is nothing to show.
 // The effect is decoration, so nothing here may throw into the page.
 import { createGfx, supportsFloatTargets, type Gfx } from "./gl";
 import { createLoop } from "./loop";
 import { createCursor, trackPointer } from "./pointer";
+import { createQuietZones, type QuietZones } from "./quiet";
 import type { Effect, EffectContext, EffectFactory, Theme } from "./types";
 
 /** Backing pixels per CSS pixel are capped here; more costs fill rate for no visible gain. */
@@ -16,9 +18,9 @@ export interface Engine {
   destroy(): void;
 }
 
-function warn(error: unknown) {
+function warn(message: string, error: unknown) {
   if (process.env.NODE_ENV !== "production") {
-    console.warn("[background] the effect could not start", error);
+    console.warn(`[background] ${message}`, error);
   }
 }
 
@@ -38,13 +40,17 @@ export function createEngine(canvas: HTMLCanvasElement, factory: EffectFactory, 
   let lost = false;
   let gfx!: Gfx;
   let effect!: Effect;
+  /** Null when they could not be created: the effect then runs without them. */
+  let quiet: QuietZones | null = null;
 
-  /** Match the backing size to the CSS size. True when it changed. */
+  /** Match the backing size to the CSS size. True when it or the pixel ratio changed. */
   const applySize = (): boolean => {
+    const previousDpr = dpr;
     dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     const width = Math.max(2, Math.round(canvas.clientWidth * dpr));
     const height = Math.max(2, Math.round(canvas.clientHeight * dpr));
-    if (canvas.width === width && canvas.height === height) return false;
+    // Browser zoom changes the ratio and the CSS size together and can leave the backing size as it was.
+    if (canvas.width === width && canvas.height === height && dpr === previousDpr) return false;
     canvas.width = width;
     canvas.height = height;
     return true;
@@ -58,16 +64,36 @@ export function createEngine(canvas: HTMLCanvasElement, factory: EffectFactory, 
     theme: currentTheme,
   });
 
+  const buildQuiet = () => {
+    try {
+      quiet = createQuietZones(context());
+    } catch (error) {
+      quiet = null;
+      warn("quiet zones could not start", error);
+    }
+  };
+
+  const resizeQuiet = () => {
+    try {
+      quiet?.resize(context());
+    } catch (error) {
+      quiet?.dispose();
+      quiet = null;
+      warn("quiet zones could not be resized", error);
+    }
+  };
+
   const build = () => {
     applySize();
     gfx = createGfx(gl);
     effect = factory(context());
+    buildQuiet();
   };
 
   try {
     build();
   } catch (error) {
-    warn(error);
+    warn("the effect could not start", error);
     return null;
   }
 
@@ -85,7 +111,9 @@ export function createEngine(canvas: HTMLCanvasElement, factory: EffectFactory, 
       const segment = cursor.take();
       if (segment) effect.stroke(segment[0], segment[1], time);
       effect.step(dt);
+      quiet?.begin();
       effect.draw(time);
+      quiet?.end();
     },
     sleep,
   });
@@ -106,6 +134,7 @@ export function createEngine(canvas: HTMLCanvasElement, factory: EffectFactory, 
     resizeTimer = setTimeout(() => {
       if (lost || !applySize()) return;
       effect.configure(context());
+      resizeQuiet();
       gfx.clear();
     }, RESIZE_DEBOUNCE_MS);
   });
@@ -132,7 +161,7 @@ export function createEngine(canvas: HTMLCanvasElement, factory: EffectFactory, 
       cursor.cut();
       lost = false;
     } catch (error) {
-      warn(error);
+      warn("the effect could not start", error);
     }
   };
 
@@ -157,6 +186,7 @@ export function createEngine(canvas: HTMLCanvasElement, factory: EffectFactory, 
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       if (lost) return;
       effect.dispose();
+      quiet?.dispose();
       gfx.clear();
       gfx.dispose();
     },

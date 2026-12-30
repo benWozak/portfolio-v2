@@ -36,6 +36,7 @@ export function Header() {
 
   return (
     <header
+      data-quiet-fixed
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out ${
         isScrolled
           ? "bg-white/70 dark:bg-gray-900/70 backdrop-blur-md shadow-md"

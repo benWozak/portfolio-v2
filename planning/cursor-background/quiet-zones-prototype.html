@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet zones prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: hsl(210 20% 98%); --fg: hsl(210 29% 16%); --muted: #4b5563; --primary: hsl(22 99% 35%); --teal: hsl(174 69% 24%); --line: hsl(210 14% 80%); --bar: rgba(255,255,255,.92); }
+  .dark { --bg: hsl(210 22% 16%); --fg: hsl(0 0% 98%); --muted: #d1d5db; --primary: hsl(22 85% 60%); --teal: hsl(174 60% 52%); --line: hsl(210 18% 30%); --bar: rgba(20,27,34,.94); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: "Red Hat Mono", ui-monospace, Menlo, monospace; font-size: 16px; line-height: 28px; padding-bottom: 180px; }
+  #fx { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; z-index: -1; pointer-events: none; }
+  .wrap { max-width: 1024px; margin: 0 auto; padding: 0 24px; }
+  header.site { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-size: 14px; }
+  header.site nav { display: flex; gap: 28px; }
+  .display { font-family: "Audiowide", "Red Hat Mono", sans-serif; font-weight: 400; }
+  .hero { padding: 96px 0 120px; }
+  .eyebrow { font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; opacity: .75; margin-bottom: 22px; width: fit-content; }
+  h1 { font-size: 64px; line-height: 72px; letter-spacing: -.025em; width: fit-content; }
+  .lead { font-size: 18px; line-height: 30px; color: var(--muted); max-width: 36rem; margin: 32px 0; }
+  .btns { display: flex; gap: 16px; }
+  .btn { display: inline-block; border: 1.5px solid var(--primary); color: var(--primary); padding: 8px 22px; font-size: 15px; font-weight: 600; }
+  section { padding-top: 64px; margin-bottom: 64px; }
+  h2 { font-size: 32px; line-height: 40px; margin-bottom: 36px; width: fit-content; }
+  .about { display: flex; gap: 64px; }
+  .globe { flex: none; width: 320px; height: 320px; border-radius: 50%; border: 1px dashed var(--line); display: grid; place-items: center; font-size: 12px; opacity: .6; }
+  .about .copy { max-width: 36rem; }
+  .about p { margin-bottom: 32px; }
+  .hl { color: var(--primary); font-weight: 700; }
+  ol.timeline { list-style: none; padding: 0; border-left: 1px solid var(--line); }
+  ol.timeline li { margin: 0 0 56px 48px; position: relative; }
+  ol.timeline li::before { content: ""; position: absolute; left: -54px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); }
+  .when { font-size: 13px; line-height: 24px; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin-bottom: 4px; width: fit-content; }
+  h3 { font-size: 18px; font-weight: 600; width: fit-content; }
+  .role { font-size: 14px; opacity: .8; width: fit-content; }
+  .desc { font-size: 15px; line-height: 25px; color: var(--muted); max-width: 65ch; margin-top: 8px; }
+
+  /* control bar */
+  #bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10; background: var(--bar); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font: 500 12px/1.2 "Red Hat Mono", ui-monospace, monospace; display: grid; gap: 9px; box-shadow: 0 8px 30px rgba(0,0,0,.25); width: max-content; max-width: calc(100vw - 24px); }
+  #bar .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #bar button { font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 7px 11px; cursor: pointer; }
+  #bar button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  #bar label { display: flex; align-items: center; gap: 6px; }
+  #bar input[type=range] { width: 110px; }
+  #bar .cap { opacity: .6; margin-right: 2px; }
+  #bar output { display: inline-block; min-width: 4ch; opacity: .7; }
+  #what { opacity: .8; max-width: 660px; line-height: 1.45; font-weight: 400; }
+  #err { color: #f66; display: none; }
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header class="site" data-panel>
+    <span class="display" data-t>BW</span>
+    <nav><span data-t>About</span><span data-t>Projects</span><span data-t>Experience</span><span data-t>Contact</span></nav>
+  </header>
+
+  <div class="hero">
+    <div data-panel style="width:fit-content">
+      <p class="eyebrow" data-t>Product Engineer</p>
+      <h1 class="display" data-t>Every layer<br>is user-facing.</h1>
+      <p class="lead" data-t>I build, modernize and optimize large, complex platforms, and my job is to make them feel simple and fast.</p>
+      <div class="btns"><span class="btn" data-t data-box>View projects</span><span class="btn" data-t data-box>Get in touch</span></div>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="display" data-t data-panel>About Me</h2>
+    <div class="about">
+      <div class="globe">globe</div>
+      <div class="copy" data-panel>
+        <p data-t>In my past life as a chef, there was a universal understanding that people eat with their eyes before their mouth. The verdict lands in milliseconds, well before the first bite. Software works the same way: build the most capable product on the market, and if it looks like AI slop, assumptions are made, and nobody stays to find out.</p>
+        <p data-t>So as a <span class="hl">Product Engineer</span>, I don't stop at making it work. I build, modernize and optimize large, complex platforms for teams across western North America, and my job is to make them feel simple and fast. How it looks and feels is part of the dish, never the garnish.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="display" data-t data-panel>Experience</h2>
+    <ol class="timeline">
+      <li data-panel>
+        <p class="when" data-t>Jan 2025 – Present</p>
+        <h3 data-t>Cognitive3D</h3>
+        <p class="role" data-t>Senior Product Engineer</p>
+        <p class="desc" data-t>A SaaS startup that provides spatial analytics for VR/AR/XR and Robotics through SDK integrations, enabling businesses to visualize user behavior in immersive environments and make data-driven design decisions.</p>
+      </li>
+      <li data-panel>
+        <p class="when" data-t>Nov 2023 – Jul 2024</p>
+        <h3 data-t>Flipp Advertising</h3>
+        <p class="role" data-t>Senior Web Developer</p>
+        <p class="desc" data-t>A digital design agency that offers marketing strategies, brand identity and digital solutions.</p>
+      </li>
+      <li data-panel>
+        <p class="when" data-t>Sep 2019 – Nov 2023</p>
+        <h3 data-t>chata.ai</h3>
+        <p class="role" data-t>Team Lead/Frontend Software Engineer</p>
+        <p class="desc" data-t>A SaaS startup that leverages natural language processing to translate conversational language into precise, executable database queries, trivializing powerful data retrieval for non-technical users.</p>
+      </li>
+    </ol>
+  </section>
+</div>
+
+<div id="bar">
+  <div class="row">
+    <span class="cap">Quiet zone</span>
+    <button data-mode="off" data-choice="off">Off (today)</button>
+    <button data-mode="a" data-choice="a">A · Soft panels</button>
+    <button data-mode="b" data-choice="b">B · Per element</button>
+    <button data-mode="c" data-choice="c" class="on">C · Per line</button>
+    <span style="flex:1"></span>
+    <button id="zones" title="Tint the quiet zones so you can see their shape">Show zones</button>
+    <button id="fill" title="Reveal the code everywhere, so the zones are easy to compare">Fill screen</button>
+    <button id="freeze" title="Stop the trail fading">Freeze trail</button>
+    <button id="theme">Light</button>
+  </div>
+  <div class="row">
+    <label><span class="cap">Blur</span><input id="blur" type="range" min="0" max="12" step="0.5" value="4"><output id="blurOut"></output></label>
+    <label><span class="cap">Dim</span><input id="dim" type="range" min="0" max="100" step="5" value="40"><output id="dimOut"></output></label>
+    <label><span class="cap">Feather</span><input id="feather" type="range" min="0.25" max="2.5" step="0.25" value="0.75"><output id="featherOut"></output></label>
+  </div>
+  <div class="row"><span id="what"></span><span id="err"></span></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const fail = (message) => { $('err').style.display = 'inline'; $('err').textContent = message; };
+
+  // ---------- state ----------
+  const state = { mode: 'c', zones: false, fill: false, freeze: false, blur: 4, dim: 0.4, feather: 0.75, theme: 'dark' };
+  // pad: px added round each rect; feather: px of soft edge (before the slider's multiplier)
+  const MODES = {
+    off: { what: 'Today: the code is drawn at full strength behind everything.' },
+    a: { pad: 22, feather: 44, what: 'A · Soft panels: one feathered zone per content block (hero text, the About column, each experience entry).' },
+    b: { pad: 8, feather: 22, what: 'B · Per element: every heading, paragraph, label and button gets a zone the shape of its box.' },
+    c: { pad: 3, feather: 14, what: 'C · Per line: zones follow each rendered line of text, ragged right edge included.' },
+  };
+
+  // ---------- code texture (the "source" effect's text) ----------
+  const LINES = [
+    '"use client";', '', 'import { motion } from "motion/react";', 'import { Button } from "@/components/ui";',
+    'import { itemVariants } from "./variants";', 'import { Orbit } from "./Orbit";', '', 'const containerVariants = {',
+    '  hidden: { opacity: 0 },', '  visible: {', '    opacity: 1,', '    transition: {', '      duration: 1,',
+    '      staggerChildren: 0.1,', '      delayChildren: 0.2,', '    },', '  },', '};', '',
+    'export function Banner(props: BannerProps) {', '  const { title, lead, actions } = props;', '', '  return (',
+    '    <motion.section', '      variants={containerVariants}', '      initial="hidden"', '      animate="visible"', '    >',
+    '      <motion.h1 variants={itemVariants}>', '        {title}', '      </motion.h1>',
+    '      <motion.p variants={itemVariants}>', '        {lead}', '      </motion.p>',
+    '      <motion.div variants={itemVariants}>', '        {actions.map((action) => (',
+    '          <Button key={action.href} {...action} />', '        ))}', '      </motion.div>', '      <Orbit />',
+    '    </motion.section>', '  );', '}', '', 'import { Banner } from "@/components/layout";', 'import {', '  Gallery,',
+    '  Profile,', '  Timeline,', '} from "@/components/content";', 'import { getFeatured } from "@/lib/items";', '',
+    'export default async function Page() {', '  const first = getFeatured("work");', '  const second = getFeatured("play");', '',
+    '  return (', '    <article className="flex min-h-screen">', '      <Banner />', '      <Profile />',
+    '      {first && second && (', '        <Gallery first={first} second={second} />', '      )}', '      <Timeline />',
+    '    </article>', '  );', '}', '',
+  ];
+  const COLORS = {
+    dark: { plain: '#dfe7f0', keyword: '#ec6313', string: '#3bcebf' },
+    light: { plain: '#2a3a4a', keyword: '#d95400', string: '#167a70' },
+  };
+  const TOKEN = /("[^"]*")|\b(import|from|export|default|async|function|const|return)\b/g;
+  const tokenize = (line) => {
+    const out = []; let last = 0;
+    for (const match of line.matchAll(TOKEN)) {
+      if (match.index > last) out.push(['plain', line.slice(last, match.index)]);
+      out.push([match[1] ? 'string' : 'keyword', match[0]]);
+      last = match.index + match[0].length;
+    }
+    if (last < line.length) out.push(['plain', line.slice(last)]);
+    return out;
+  };
+
+  // ---------- WebGL ----------
+  const canvas = $('fx');
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+  if (!gl) return fail('WebGL2 is not available in this browser.');
+  if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return fail('Float render targets are not available.');
+
+  const VERT = `#version 300 es
+in vec2 p; out vec2 vUv, vL, vR, vT, vB; uniform vec2 texel;
+void main(){ vUv = p * .5 + .5; vL = vUv - vec2(texel.x, 0.); vR = vUv + vec2(texel.x, 0.); vT = vUv + vec2(0., texel.y); vB = vUv - vec2(0., texel.y); gl_Position = vec4(p, 0., 1.); }`;
+  const HEAD = `#version 300 es
+precision highp float; in vec2 vUv, vL, vR, vT, vB; out vec4 o;
+`;
+  const SPLAT = `uniform sampler2D uT; uniform float aspect, radius, amount; uniform vec2 point;
+void main(){ vec2 d = vUv - point; d.x *= aspect; o = vec4(texture(uT, vUv).r + exp(-dot(d, d) / radius) * amount, 0., 0., 1.); }`;
+  const DIFFUSE = `uniform sampler2D uT; uniform float decay, spread;
+void main(){ float C = texture(uT, vUv).r; float avg = (texture(uT, vL).r + texture(uT, vR).r + texture(uT, vT).r + texture(uT, vB).r) * .25;
+  o = vec4(min(mix(C, avg, spread) * decay, 1.6), 0., 0., 1.); }`;
+  // The site's Source reveal shader, drawn into an offscreen target instead of the canvas.
+  const SHOW = `uniform sampler2D uT, uC; uniform vec2 cell, res; uniform float fill;
+float h1(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+void main(){
+  vec2 top = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), c = floor(top / cell);
+  vec2 cuv = (c + .5) * cell / res; cuv.y = 1. - cuv.y;
+  float heat = max(texture(uT, cuv).r, fill), th = .05 + .3 * h1(c), m = smoothstep(th, th + .3, heat);
+  o = texture(uC, vUv) * clamp(m * .5, 0., 1.);
+}`;
+  // New: blur and dim the finished effect where the quiet-zone mask says text is.
+  const COMPOSE = `uniform sampler2D uS, uM; uniform vec2 res; uniform float blur, dim, zones;
+void main(){
+  float k = clamp(texture(uM, vUv).r, 0., 1.); k = k * k * (3. - 2. * k);
+  float r = blur * k;
+  vec4 col;
+  if (r > .3) {
+    float lod = log2(max(r * .6, 1.)); vec4 acc = vec4(0.);
+    for (int i = 0; i < 20; i++) { float a = float(i) * 2.399963, d = sqrt((float(i) + .5) / 20.) * r;
+      acc += textureLod(uS, vUv + vec2(cos(a), sin(a)) * d / res, lod); }
+    col = acc / 20.;
+  } else col = texture(uS, vUv);
+  col *= 1. - dim * k;
+  if (zones > .5) col += vec4(.93, .39, .07, 1.) * .22 * k;
+  o = col;
+}`;
+
+  const compile = (type, source) => {
+    const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    return shader;
+  };
+  const vertex = compile(gl.VERTEX_SHADER, VERT);
+  const program = (fragment) => {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vertex); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, HEAD + fragment));
+    gl.bindAttribLocation(prog, 0, 'p'); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    const uniforms = {};
+    for (let i = 0; i < gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); i++) {
+      const name = gl.getActiveUniform(prog, i).name; uniforms[name] = gl.getUniformLocation(prog, name);
+    }
+    return { prog, uniforms };
+  };
+  let P;
+  try { P = { splat: program(SPLAT), diffuse: program(DIFFUSE), show: program(SHOW), compose: program(COMPOSE) }; }
+  catch (error) { return fail('Shader error: ' + error.message); }
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.disable(gl.BLEND);
+
+  let current;
+  const use = (item) => { current = item; gl.useProgram(item.prog); };
+  const f1 = (name, x) => gl.uniform1f(current.uniforms[name], x);
+  const f2 = (name, x, y) => gl.uniform2f(current.uniforms[name], x, y);
+  const tex = (name, texture, unit) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture); gl.uniform1i(current.uniforms[name], unit); };
+  const draw = (target) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fbo : null);
+    gl.viewport(0, 0, target ? target.w : canvas.width, target ? target.h : canvas.height);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  const makeTarget = (w, h, internal, format, type, mips) => {
+    const texture = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, null);
+    const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    return { texture, fbo, w, h };
+  };
+  const freeTarget = (target) => { if (target) { gl.deleteTexture(target.texture); gl.deleteFramebuffer(target.fbo); } };
+  const uploadCanvas = (texture, source) => {
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  };
+
+  // ---------- sizes, targets, textures ----------
+  let dpr = 1, cssW = 0, cssH = 0, heat, scene, cell = [8, 20];
+  const codeTexture = gl.createTexture(), maskTexture = gl.createTexture();
+  const maskCanvas = document.createElement('canvas'), maskPen = maskCanvas.getContext('2d');
+  const MASK_SCALE = 0.5;
+
+  const paintCode = () => {
+    const image = document.createElement('canvas'); image.width = canvas.width; image.height = canvas.height;
+    const pen = image.getContext('2d'), colors = COLORS[state.theme], lineHeight = Math.round(20 * dpr);
+    pen.font = `${Math.round(12 * dpr)}px "Red Hat Mono", ui-monospace, Menlo, Consolas, monospace`;
+    pen.textBaseline = 'middle';
+    const charWidth = pen.measureText('M').width, rows = Math.ceil(image.height / lineHeight), COLS = 54;
+    for (let column = 0; column * COLS * charWidth < image.width; column++) {
+      for (let row = 0; row < rows; row++) {
+        let offset = 0;
+        for (const [kind, text] of tokenize(LINES[(row + column * rows) % LINES.length])) {
+          if (offset + text.length <= COLS - 3) { pen.fillStyle = colors[kind]; pen.fillText(text, (column * COLS + 2 + offset) * charWidth, (row + .5) * lineHeight); }
+          offset += text.length;
+        }
+      }
+    }
+    uploadCanvas(codeTexture, image); cell = [charWidth, lineHeight];
+  };
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cssW = canvas.clientWidth; cssH = canvas.clientHeight;
+    canvas.width = Math.max(2, Math.round(cssW * dpr)); canvas.height = Math.max(2, Math.round(cssH * dpr));
+    const aspect = canvas.width / canvas.height;
+    const [hw, hh] = aspect >= 1 ? [Math.round(256 * aspect), 256] : [256, Math.round(256 / aspect)];
+    if (heat) { freeTarget(heat.read); freeTarget(heat.write); } freeTarget(scene);
+    heat = { read: makeTarget(hw, hh, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, false), write: makeTarget(hw, hh, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, false),
+      swap() { const t = this.read; this.read = this.write; this.write = t; } };
+    scene = makeTarget(canvas.width, canvas.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, true);
+    maskCanvas.width = Math.max(2, Math.round(cssW * MASK_SCALE)); maskCanvas.height = Math.max(2, Math.round(cssH * MASK_SCALE));
+    paintCode(); measure();
+  };
+
+  // ---------- quiet zones: rectangles in document coordinates ----------
+  let rects = [], maskDirty = true, lastScroll = -1;
+  function measure() {
+    rects = [];
+    const sx = window.scrollX, sy = window.scrollY, mode = state.mode;
+    const push = (r) => { if (r.width > 1 && r.height > 1) rects.push([r.left + sx, r.top + sy, r.width, r.height]); };
+    if (mode === 'a') document.querySelectorAll('[data-panel]').forEach((el) => push(el.getBoundingClientRect()));
+    if (mode === 'b') document.querySelectorAll('[data-t]').forEach((el) => push(el.getBoundingClientRect()));
+    if (mode === 'c') document.querySelectorAll('[data-t]').forEach((el) => {
+      if (el.hasAttribute('data-box')) return push(el.getBoundingClientRect());
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange();
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.nodeValue.trim()) continue;
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) push(r);
+      }
+    });
+    maskDirty = true;
+  }
+  function paintMask() {
+    const w = maskCanvas.width, h = maskCanvas.height, s = MASK_SCALE, mode = MODES[state.mode];
+    maskPen.setTransform(1, 0, 0, 1, 0, 0); maskPen.shadowColor = 'transparent';
+    maskPen.fillStyle = '#000'; maskPen.fillRect(0, 0, w, h);
+    if (mode.pad !== undefined) {
+      const feather = mode.feather * state.feather, pad = mode.pad + feather * .5, OFF = w + 2000;
+      // Only the shadow lands on the canvas: a rectangle with a soft edge and no hard one.
+      maskPen.fillStyle = '#fff'; maskPen.shadowColor = '#fff'; maskPen.shadowBlur = feather * s; maskPen.shadowOffsetX = OFF; maskPen.shadowOffsetY = 0;
+      const sy = window.scrollY, sx = window.scrollX;
+      for (const [x, y, rw, rh] of rects) {
+        const top = y - sy - pad; if (top > cssH + feather || top + rh + pad * 2 < -feather) continue;
+        maskPen.fillRect((x - sx - pad) * s - OFF, top * s, (rw + pad * 2) * s, (rh + pad * 2) * s);
+      }
+      maskPen.shadowColor = 'transparent'; maskPen.shadowOffsetX = 0;
+    }
+    uploadCanvas(maskTexture, maskCanvas);
+    maskDirty = false; lastScroll = window.scrollY;
+  }
+
+  // ---------- pointer ----------
+  let pointer = null, previous = null;
+  window.addEventListener('pointermove', (event) => { pointer = [event.clientX / cssW, 1 - event.clientY / cssH]; });
+  window.addEventListener('pointerleave', () => { pointer = previous = null; });
+  const HEAT = { cool: 1.3, spread: 0.2, radius: 0.0075, amount: 0.45 };
+  const stroke = (from, to) => {
+    const aspect = canvas.width / canvas.height, distance = Math.hypot((to[0] - from[0]) * aspect, to[1] - from[1]);
+    if (distance <= 0.0004) return;
+    const count = Math.min(6, Math.max(1, Math.ceil(distance / 0.03))), amount = (HEAT.amount * Math.min(1, distance * 40)) / count;
+    for (let i = 1; i <= count; i++) {
+      const t = i / count;
+      use(P.splat); tex('uT', heat.read.texture, 0); f1('aspect', aspect); f1('radius', HEAT.radius); f1('amount', amount);
+      f2('point', from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t); f2('texel', 0, 0);
+      draw(heat.write); heat.swap();
+    }
+  };
+
+  // ---------- frame ----------
+  let lastTime = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+    if (pointer) { if (previous) stroke(previous, pointer); previous = pointer; }
+    if (!state.freeze) {
+      use(P.diffuse); tex('uT', heat.read.texture, 0); f2('texel', 1 / heat.read.w, 1 / heat.read.h);
+      f1('decay', Math.exp(-dt * HEAT.cool)); f1('spread', HEAT.spread); draw(heat.write); heat.swap();
+    }
+    if (maskDirty || window.scrollY !== lastScroll) paintMask();
+
+    use(P.show); tex('uT', heat.read.texture, 0); tex('uC', codeTexture, 1);
+    f2('cell', cell[0], cell[1]); f2('res', canvas.width, canvas.height); f1('fill', state.fill ? 1 : 0); f2('texel', 0, 0);
+    draw(scene);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, scene.texture); gl.generateMipmap(gl.TEXTURE_2D);
+
+    use(P.compose); tex('uS', scene.texture, 0); tex('uM', maskTexture, 1);
+    f2('res', canvas.width, canvas.height); f1('blur', state.blur * dpr); f1('dim', state.dim); f1('zones', state.zones ? 1 : 0); f2('texel', 0, 0);
+    draw(null);
+    requestAnimationFrame(frame);
+  };
+
+  // ---------- controls ----------
+  const sync = () => {
+    document.querySelectorAll('[data-mode]').forEach((button) => button.classList.toggle('on', button.dataset.mode === state.mode));
+    $('zones').classList.toggle('on', state.zones); $('fill').classList.toggle('on', state.fill); $('freeze').classList.toggle('on', state.freeze);
+    $('theme').textContent = state.theme === 'dark' ? 'Light' : 'Dark';
+    $('blurOut').textContent = state.blur + 'px'; $('dimOut').textContent = Math.round(state.dim * 100) + '%'; $('featherOut').textContent = state.feather + '×';
+    $('what').textContent = MODES[state.mode].what + ' Move the cursor over the page; "Fill screen" shows the whole picture at once.';
+  };
+  document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => { state.mode = button.dataset.mode; measure(); sync(); }));
+  for (const key of ['zones', 'fill', 'freeze']) $(key).addEventListener('click', () => { state[key] = !state[key]; sync(); });
+  $('theme').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.classList.toggle('dark', state.theme === 'dark'); paintCode(); sync();
+  });
+  $('blur').addEventListener('input', (event) => { state.blur = +event.target.value; sync(); });
+  $('dim').addEventListener('input', (event) => { state.dim = +event.target.value / 100; sync(); });
+  $('feather').addEventListener('input', (event) => { state.feather = +event.target.value; maskDirty = true; sync(); });
+
+  // Presets in the hash, e.g. #mode=a&fill=1&zones=1&theme=light (used for screenshots).
+  const query = new URLSearchParams(location.hash.slice(1));
+  if (MODES[query.get('mode')]) state.mode = query.get('mode');
+  for (const key of ['zones', 'fill', 'freeze']) if (query.get(key) === '1') state[key] = true;
+  if (query.get('theme') === 'light') { state.theme = 'light'; document.documentElement.classList.remove('dark'); }
+  if (query.get('bar') === '0') $('bar').style.display = 'none';
+
+  let resizeTimer;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 120); });
+  resize(); sync();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { paintCode(); measure(); });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

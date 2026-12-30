@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { createEngine } from '@/components/background/engine'
+import { createQuietZones, type QuietZones } from '@/components/background/quiet'
 import type { Effect, EffectFactory } from '@/components/background/types'
+
+vi.mock('@/components/background/quiet', () => ({ createQuietZones: vi.fn() }))
 
 /** Every member is a function that returns an object; getExtension returns `extension`. */
 function fakeGl(extension: unknown = {}) {
@@ -28,8 +31,16 @@ function fakeEffect(): Effect {
   }
 }
 
+function fakeQuiet(): QuietZones {
+  return { begin: vi.fn(), end: vi.fn(), resize: vi.fn(), dispose: vi.fn() }
+}
+
 describe('createEngine', () => {
+  let quiet: QuietZones
+
   beforeEach(() => {
+    quiet = fakeQuiet()
+    vi.mocked(createQuietZones).mockReset().mockImplementation(() => quiet)
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -90,5 +101,149 @@ describe('createEngine', () => {
     expect(effect.dispose).toHaveBeenCalledTimes(1)
     window.dispatchEvent(Object.assign(new Event('pointermove'), { pointerType: 'mouse', clientX: 5, clientY: 5 }))
     expect(effect.stroke).not.toHaveBeenCalled()
+  })
+
+  describe('quiet zones', () => {
+    /** Runs queued animation frames by hand. */
+    let runFrame: () => void
+
+    beforeEach(() => {
+      let queued: FrameRequestCallback | null = null
+      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+        queued = callback
+        return 1
+      })
+      vi.stubGlobal('cancelAnimationFrame', () => {
+        queued = null
+      })
+      runFrame = () => {
+        const callback = queued
+        queued = null
+        callback?.(0)
+      }
+    })
+
+    function sizedCanvas() {
+      const canvas = canvasWith(fakeGl())
+      Object.defineProperty(canvas, 'clientWidth', { value: 800, configurable: true })
+      Object.defineProperty(canvas, 'clientHeight', { value: 600, configurable: true })
+      return canvas
+    }
+
+    function moveMouse() {
+      window.dispatchEvent(Object.assign(new Event('pointermove'), { pointerType: 'mouse', clientX: 5, clientY: 5 }))
+    }
+
+    it('begin and end bracket effect.draw', () => {
+      const effect = fakeEffect()
+      const engine = createEngine(sizedCanvas(), () => effect, 'dark')
+      moveMouse()
+      runFrame()
+      const order = [effect.step, quiet.begin, effect.draw, quiet.end].map(
+        (method) => vi.mocked(method).mock.invocationCallOrder[0]
+      )
+      expect(order.every((call) => call > 0)).toBe(true)
+      expect(order).toEqual([...order].sort((a, b) => a - b))
+      engine?.destroy()
+    })
+
+    it('runs the effect without them when they fail to start', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      vi.mocked(createQuietZones).mockImplementation(() => {
+        throw new Error('shader did not compile')
+      })
+      const effect = fakeEffect()
+      const engine = createEngine(sizedCanvas(), () => effect, 'dark')
+      expect(engine).not.toBeNull()
+      expect(warn).toHaveBeenCalled()
+      moveMouse()
+      runFrame()
+      expect(effect.draw).toHaveBeenCalledTimes(1)
+      engine?.destroy()
+    })
+
+    it('rebuilds them after a context restore', () => {
+      const canvas = sizedCanvas()
+      const engine = createEngine(canvas, fakeEffect, 'dark')
+      const first = quiet
+      quiet = fakeQuiet()
+      canvas.dispatchEvent(new Event('webglcontextlost'))
+      canvas.dispatchEvent(new Event('webglcontextrestored'))
+      expect(createQuietZones).toHaveBeenCalledTimes(2)
+      moveMouse()
+      runFrame()
+      expect(first.begin).not.toHaveBeenCalled()
+      expect(quiet.begin).toHaveBeenCalledTimes(1)
+      engine?.destroy()
+    })
+
+    it('disposes them on destroy', () => {
+      const engine = createEngine(sizedCanvas(), fakeEffect, 'dark')
+      engine?.destroy()
+      expect(quiet.dispose).toHaveBeenCalledTimes(1)
+    })
+
+    describe('on resize', () => {
+      let resized: () => void
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        vi.stubGlobal(
+          'ResizeObserver',
+          class {
+            constructor(callback: () => void) {
+              resized = () => {
+                callback()
+                vi.runAllTimers()
+              }
+            }
+            observe() {}
+            disconnect() {}
+          }
+        )
+      })
+
+      afterEach(() => {
+        vi.useRealTimers()
+      })
+
+      it('passes on the new size', () => {
+        const canvas = sizedCanvas()
+        const engine = createEngine(canvas, fakeEffect, 'dark')
+        Object.defineProperty(canvas, 'clientWidth', { value: 400 })
+        resized()
+        expect(quiet.resize).toHaveBeenCalledWith(expect.objectContaining({ width: 400, height: 600 }))
+        engine?.destroy()
+      })
+
+      it('counts browser zoom as a resize even when the backing size stays the same', () => {
+        const canvas = sizedCanvas()
+        const engine = createEngine(canvas, fakeEffect, 'dark')
+        vi.stubGlobal('devicePixelRatio', 2)
+        Object.defineProperty(canvas, 'clientWidth', { value: 400 })
+        Object.defineProperty(canvas, 'clientHeight', { value: 300 })
+        resized()
+        expect(quiet.resize).toHaveBeenCalledWith(expect.objectContaining({ width: 800, height: 600, dpr: 2 }))
+        engine?.destroy()
+      })
+
+      it('drops them, and keeps the effect, when they cannot be resized', () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+        vi.mocked(quiet.resize).mockImplementation(() => {
+          throw new Error('no texture')
+        })
+        const effect = fakeEffect()
+        const canvas = sizedCanvas()
+        const engine = createEngine(canvas, () => effect, 'dark')
+        Object.defineProperty(canvas, 'clientWidth', { value: 400 })
+        expect(resized).not.toThrow()
+        moveMouse()
+        runFrame()
+        expect(quiet.dispose).toHaveBeenCalledTimes(1)
+        expect(quiet.begin).not.toHaveBeenCalled()
+        expect(effect.draw).toHaveBeenCalledTimes(1)
+        engine?.destroy()
+      })
+    })
   })
 })

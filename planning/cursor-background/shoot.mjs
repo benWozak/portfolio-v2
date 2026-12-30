@@ -2,20 +2,23 @@
 // the page in real time and saves screenshots, so a cursor-driven canvas effect
 // can be checked without a person at the mouse.
 //
-// Usage: node shoot.mjs <url> <outPrefix> [dark|light] [width] [height]
+// Usage: node shoot.mjs <url> <outPrefix> [dark|light] [width] [height] [scrollY]
 // Writes <outPrefix>-moving.png, -end.png, -after1500.png and -after4000.png.
+// With scrollY the page is scrolled there before the sweep, and right after -end
+// it scrolls SCROLL_STEP further under the live trail and writes -scrolled.png.
 // Needs Node 22 (global WebSocket) and Google Chrome in /Applications.
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const [url, outPrefix, theme = 'dark', W = '1440', H = '900'] = process.argv.slice(2);
+const [url, outPrefix, theme = 'dark', W = '1440', H = '900', scrollY] = process.argv.slice(2);
 if (!url || !outPrefix) {
-  console.error('Usage: node shoot.mjs <url> <outPrefix> [dark|light] [width] [height]');
+  console.error('Usage: node shoot.mjs <url> <outPrefix> [dark|light] [width] [height] [scrollY]');
   process.exit(1);
 }
 
+const SCROLL_STEP = 220;
 const port = 9300 + Math.floor(Math.random() * 400);
 const profile = mkdtempSync(join(tmpdir(), 'fxshot-'));
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
@@ -76,6 +79,13 @@ try {
     await sleep(250);
   }
 
+  const scrollTo = (top) => evaluate(`window.scrollTo({ top: ${top}, behavior: 'instant' })`);
+  if (scrollY) {
+    await scrollTo(+scrollY);
+    // Long enough for a section that has just come into view to fade in.
+    await sleep(2500);
+  }
+
   // A hand-like path: an S-curve across the hero, then down towards the tiles.
   const w = +W, h = +H, start = Date.now(), DURATION = 3200;
   let tookMoving = false;
@@ -88,6 +98,11 @@ try {
     await sleep(12);
   }
   await shot('end');
+  if (scrollY) {
+    await scrollTo(+scrollY + SCROLL_STEP);
+    await sleep(100);
+    await shot('scrolled');
+  }
   await sleep(1500);
   await shot('after1500');
   await sleep(2500);

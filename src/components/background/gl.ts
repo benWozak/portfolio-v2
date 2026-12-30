@@ -1,6 +1,7 @@
 // A small WebGL2 toolkit for the cursor background: full-screen passes between
-// half-float render targets. Every pass draws one quad with the shared vertex
-// shader below; a pass is a fragment shader plus its uniforms.
+// render targets (half-float ones for the simulations). Every pass draws one
+// quad with the shared vertex shader below; a pass is a fragment shader plus
+// its uniforms.
 import type { Point, Rgb } from "./types";
 
 const VERTEX = `#version 300 es
@@ -58,10 +59,19 @@ export interface Pair {
 
 export interface Gfx {
   gl: WebGL2RenderingContext;
-  /** Compile a fragment shader body (without the `#version` header) into a program. */
-  program(fragment: string): Program;
+  /**
+   * Compile a fragment shader body (without the `#version` header) into a
+   * program. `ownVertex` is a complete vertex shader that replaces the shared one.
+   */
+  program(fragment: string, ownVertex?: string): Program;
   deleteProgram(program: Program): void;
   target(w: number, h: number): Target;
+  /** An 8-bit RGBA target with mipmaps, for a finished picture. Fill them with `mipmaps`. */
+  picture(w: number, h: number): Target;
+  /** An 8-bit single-channel target. */
+  mask(w: number, h: number): Target;
+  /** Regenerate a picture's mipmaps from what was last drawn into it. */
+  mipmaps(picture: Target): void;
   pair(w: number, h: number): Pair;
   free(item: Target | Pair | null): void;
   /** Clear a target or both halves of a pair to zero. */
@@ -77,6 +87,8 @@ export interface Gfx {
   f3(name: string, value: Rgb): void;
   /** Set the `texel` uniform (one cell of `size`) used for the neighbour varyings. */
   texel(size: { w: number; h: number }): void;
+  /** Send what is meant for the canvas (`draw(null)` and `clear`) to `target` instead, until set back to null. */
+  output(target: Target | null): void;
   /** Draw the current program into `target`, or onto the canvas when null. */
   draw(target: Target | null): void;
   /** Clear the canvas to transparent. */
@@ -100,6 +112,9 @@ function must<T>(value: T | null | undefined, what: string): T {
   if (value === null || value === undefined) throw new Error(`WebGL: could not create ${what}`);
   return value;
 }
+
+/** The smallest mipmap level a picture has: an eighth of its size. */
+const PICTURE_MAX_LEVEL = 3;
 
 const isPair = (item: Target | Pair): item is Pair => "read" in item;
 
@@ -125,14 +140,19 @@ export function createGfx(gl: WebGL2RenderingContext): Gfx {
   let current: Program | null = null;
   const location = (name: string) => current?.uniforms[name] ?? null;
 
-  const program = (fragment: string): Program => {
+  /** Where `draw(null)` and `clear` go. Null is the canvas. */
+  let redirect: Target | null = null;
+
+  const program = (fragment: string, ownVertex?: string): Program => {
     const handle = must(gl.createProgram(), "program");
     const shader = compile(gl.FRAGMENT_SHADER, FRAGMENT_HEAD + fragment);
-    gl.attachShader(handle, vertex);
+    const vertexShader = ownVertex === undefined ? vertex : compile(gl.VERTEX_SHADER, ownVertex);
+    gl.attachShader(handle, vertexShader);
     gl.attachShader(handle, shader);
     gl.bindAttribLocation(handle, 0, "aP");
     gl.linkProgram(handle);
     gl.deleteShader(shader);
+    if (vertexShader !== vertex) gl.deleteShader(vertexShader);
     if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) {
       throw new Error(`WebGL: program did not link: ${gl.getProgramInfoLog(handle) ?? ""}`);
     }
@@ -152,23 +172,49 @@ export function createGfx(gl: WebGL2RenderingContext): Gfx {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   };
 
-  const wipeTarget = (item: Target) => {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, item.fb);
-    gl.viewport(0, 0, item.w, item.h);
+  const bind = (destination: Target | null) => {
+    if (destination) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, destination.fb);
+      gl.viewport(0, 0, destination.w, destination.h);
+    } else {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    }
+  };
+
+  const wipeTarget = (item: Target | null) => {
+    bind(item);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
   };
 
-  const target = (w: number, h: number): Target => {
+  const createTarget = (w: number, h: number, internalFormat: number, format: number, type: number): Target => {
     const tex = must(gl.createTexture(), "texture");
     gl.bindTexture(gl.TEXTURE_2D, tex);
     setSampling();
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, type, null);
     const fb = must(gl.createFramebuffer(), "framebuffer");
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     const created = { tex, fb, w, h };
     wipeTarget(created);
+    return created;
+  };
+
+  const target = (w: number, h: number) => createTarget(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
+  const mask = (w: number, h: number) => createTarget(w, h, gl.R8, gl.RED, gl.UNSIGNED_BYTE);
+
+  const mipmaps = (item: Target) => {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, item.tex);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  };
+
+  const picture = (w: number, h: number): Target => {
+    // createTarget leaves the new texture bound, so these apply to it.
+    const created = createTarget(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, PICTURE_MAX_LEVEL);
     return created;
   };
 
@@ -205,13 +251,7 @@ export function createGfx(gl: WebGL2RenderingContext): Gfx {
   const f3 = (name: string, value: Rgb) => gl.uniform3f(location(name), value[0], value[1], value[2]);
 
   const draw = (destination: Target | null) => {
-    if (destination) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, destination.fb);
-      gl.viewport(0, 0, destination.w, destination.h);
-    } else {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-    }
+    bind(destination ?? redirect);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 
@@ -222,6 +262,9 @@ export function createGfx(gl: WebGL2RenderingContext): Gfx {
     program,
     deleteProgram: (item) => gl.deleteProgram(item.program),
     target,
+    picture,
+    mask,
+    mipmaps,
     pair,
     free(item) {
       if (!item) return;
@@ -259,13 +302,11 @@ export function createGfx(gl: WebGL2RenderingContext): Gfx {
     f2,
     f3,
     texel: (size) => gl.uniform2f(location("texel"), 1 / size.w, 1 / size.h),
-    draw,
-    clear() {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+    output(next) {
+      redirect = next;
     },
+    draw,
+    clear: () => wipeTarget(redirect),
     splat(buffer, point, color, radius, aspect) {
       select(splatProgram);
       tex("uT", buffer.read, 0);

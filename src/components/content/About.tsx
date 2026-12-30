@@ -27,21 +27,21 @@ export function About() {
         </motion.div>
         <motion.div className='max-w-xl' variants={itemVariants}>
           <p className='mb-8 text-[0.9375rem] leading-[1.5625rem] lg:text-base lg:leading-7'>
-            I&apos;m a Software Developer specializing in building modern,
-            user-friendly web applications that solve real-world problems. With
-            experience working both in-office and remotely across western North
-            America, I create scalable solutions that enhance user experience
-            and drive business success.
+            In my past life as a chef, there was a universal understanding that
+            people eat with their eyes before their mouth. The verdict lands in
+            milliseconds, well before the first bite. Software works the same
+            way: build the most capable product on the market, and if it looks
+            like AI slop, assumptions are made, and nobody stays to find out.
           </p>
           <p className='mb-8 text-[0.9375rem] leading-[1.5625rem] lg:text-base lg:leading-7'>
-            Backed by years of industry experience building polished UIs for B2B
-            SaaS platforms and high-traffic consumer websites, I help businesses
-            turn complex ideas into intuitive, scalable software. Specializing
-            in <span className='text-primary-700 dark:text-primary-400 font-bold'>TypeScript</span>{" "}
-            and modern frontend technologies like{" "}
-            <span className='text-primary-700 dark:text-primary-400 font-bold'>React</span>, I deliver
-            clean, responsive interfaces that elevate user experience and drive
-            results.
+            So as a{" "}
+            <span className='text-primary-700 dark:text-primary-400 font-bold'>
+              Product Engineer
+            </span>
+            , I don&apos;t stop at making it work. I build, modernize and
+            optimize large, complex platforms for teams across western North
+            America, and my job is to make them feel simple and fast. How it
+            looks and feels is part of the dish, never the garnish.
           </p>
         </motion.div>
       </AnimatedSection>

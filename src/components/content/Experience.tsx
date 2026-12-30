@@ -24,10 +24,10 @@ const experiences: TimeBlockProps[] = [
   {
     start: "2025-01",
     company: "Cognitive3D",
-    role: "Software Engineer",
+    role: "Senior Product Engineer",
     url: "https://cognitive3d.com",
     description:
-      "A SaaS startup that provides spatial analytics for VR/AR/XR through SDK integrations, enabling businesses to visualize user behavior in immersive environments and make data-driven design decisions.",
+      "A SaaS startup that provides spatial analytics for VR/AR/XR and Robotics through SDK integrations, enabling businesses to visualize user behavior in immersive environments and make data-driven design decisions.",
   },
   {
     start: "2023-11",
@@ -101,38 +101,38 @@ function TimeBlock({
 }: TimeBlockProps) {
   return (
     <motion.li
-      className="mb-10 ms-6 last:mb-0 lg:mb-14 lg:ms-12"
+      className='mb-10 ms-6 last:mb-0 lg:mb-14 lg:ms-12'
       variants={itemVariants}
     >
       <motion.div
-        className="absolute w-3 h-3 bg-secondary-700 rounded-full mt-1.5 -start-1.5 border border-white dark:border-gray-900 dark:bg-secondary-500"
+        className='absolute w-3 h-3 bg-secondary-700 rounded-full mt-1.5 -start-1.5 border border-white dark:border-gray-900 dark:bg-secondary-500'
         variants={dotVariants}
       />
       {/* leading-6 keeps the first line 24px tall, which the dot is centred on */}
-      <p className="mb-1 font-mono text-xs leading-6 uppercase tracking-[0.08em] text-secondary-900 dark:text-secondary-500 lg:text-[13px]">
+      <p className='mb-1 font-mono text-xs leading-6 uppercase tracking-[0.08em] text-secondary-900 dark:text-secondary-500 lg:text-[13px]'>
         <time dateTime={start}>{formatMonth(start)}</time>
         {" – "}
         {end ? <time dateTime={end}>{formatMonth(end)}</time> : "Present"}
       </p>
-      <h3 className="text-[1.0625rem] lg:text-lg font-semibold text-gray-900 dark:text-white">
-        <span className="text-primary-700 dark:text-primary-400">{role}</span>{" "}
+      <h3 className='text-[1.0625rem] lg:text-lg font-semibold text-gray-900 dark:text-white'>
+        <span className='text-primary-700 dark:text-primary-400'>{role}</span>{" "}
         <a
           href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group/company focus-ring whitespace-nowrap rounded-sm decoration-primary decoration-2 underline-offset-[5px] hover:underline"
+          target='_blank'
+          rel='noopener noreferrer'
+          className='group/company focus-ring whitespace-nowrap rounded-sm decoration-primary decoration-2 underline-offset-[5px] hover:underline'
         >
           {"@"}
           {company}
           <LuArrowUpRight
-            aria-hidden="true"
-            className="ml-1 inline-block size-[15px] align-[-1px] opacity-60 transition group-hover/company:-translate-y-0.5 group-hover/company:translate-x-0.5 group-hover/company:opacity-100"
+            aria-hidden='true'
+            className='ml-1 inline-block size-[15px] align-[-1px] opacity-60 transition group-hover/company:-translate-y-0.5 group-hover/company:translate-x-0.5 group-hover/company:opacity-100'
           />
-          <span className="sr-only"> (opens in a new tab)</span>
+          <span className='sr-only'> (opens in a new tab)</span>
         </a>
       </h3>
 
-      <p className="mt-1.5 max-w-prose text-[0.9375rem] font-normal leading-[1.5625rem] text-gray-600 dark:text-gray-200 lg:mt-2">
+      <p className='mt-1.5 max-w-prose text-[0.9375rem] font-normal leading-[1.5625rem] text-gray-600 dark:text-gray-200 lg:mt-2'>
         {description}
       </p>
     </motion.li>
@@ -141,8 +141,8 @@ function TimeBlock({
 
 export function Experience() {
   return (
-    <Section id="experience" title="Professional Experience">
-      <AnimatedSection className="relative border-s border-primary-500 pt-2">
+    <Section id='experience' title='Professional Experience'>
+      <AnimatedSection className='relative border-s border-primary-500 pt-2'>
         <ol>
           {experiences.map((exp) => (
             <TimeBlock key={exp.company} {...exp} />

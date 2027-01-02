@@ -99,6 +99,7 @@ export function parseProject(raw: unknown, source: string, expectedSlug?: string
     width: posInt(img, 'width', 'image.width'),
     height: posInt(img, 'height', 'image.height'),
     blurDataURL,
+    ...(img.note !== undefined ? { note: str(img, 'note', 'image.note') } : {}),
   }
 
   const keyTakeaways = strArray(r, 'keyTakeaways', 'keyTakeaways')

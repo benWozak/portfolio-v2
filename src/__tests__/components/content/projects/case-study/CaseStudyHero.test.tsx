@@ -20,4 +20,18 @@ describe('CaseStudyHero', () => {
     expect(screen.getByText('A short lede.')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Project X screenshot' })).toBeInTheDocument()
   })
+
+  it('shows the image note under the image when the project has one', () => {
+    const withNote = { ...project, image: { ...project.image, note: 'Image created with AI.' } }
+    const { container } = render(<CaseStudyHero project={withNote} />)
+    const caption = container.querySelector('figcaption')
+    expect(caption).toHaveTextContent('Image created with AI.')
+    // The caption follows the image inside the same figure.
+    expect(caption?.previousElementSibling).toBe(screen.getByRole('img', { name: 'Project X screenshot' }))
+  })
+
+  it('renders no caption when the image has no note', () => {
+    const { container } = render(<CaseStudyHero project={project} />)
+    expect(container.querySelector('figcaption')).toBeNull()
+  })
 })

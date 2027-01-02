@@ -5,6 +5,7 @@ import calgaryFolkFest from './calgary-folk-fest.json'
 import tedanaApp from './tedana-app.json'
 import vistaCrossing from './vista-crossing.json'
 import nduro from './nduro.json'
+import oldWorldMarshal from './old-world-marshal.json'
 
 export const projectFiles: Record<string, unknown> = {
   'homechef-companion': homechefCompanion,
@@ -12,4 +13,5 @@ export const projectFiles: Record<string, unknown> = {
   'tedana-app': tedanaApp,
   'vista-crossing': vistaCrossing,
   'nduro': nduro,
+  'old-world-marshal': oldWorldMarshal,
 }

@@ -3,8 +3,8 @@
   "name": "HomeChef Companion",
   "type": "personal",
   "status": "In Progress",
-  "featured": true,
-  "order": 1,
+  "featured": false,
+  "order": 2,
   "description": "A comprehensive recipe management application for storing, organizing, and planning meal prep with recipes from various sources.",
   "techStack": {
     "frontend": [
@@ -44,5 +44,5 @@
     "As a primarily frontend developer, this project pushed me far beyond my general expertise and into a more comprehensive backend development than I have previously experienced.",
     "Initially, I built the backend entirely in Node.js, leveraging my existing JavaScript knowledge, but I quickly discovered that Python offered superior tools for web scraping, intelligent parsing, and image-to-text processing. Making the transition to Python became an exciting challenge that required me to master not only a new language."
   ],
-  "updatedAt": "2025-09-07T17:19:31.397Z"
+  "updatedAt": "2027-01-01T21:46:12.000Z"
 }

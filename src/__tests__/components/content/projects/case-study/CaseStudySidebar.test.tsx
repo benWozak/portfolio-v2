@@ -30,10 +30,16 @@ describe('CaseStudySidebar', () => {
     expect(screen.getByText('Status')).toBeInTheDocument()   // the other rows stay
   })
 
-  it('shows the live button and the rights note when there is no code link', () => {
-    render(<CaseStudySidebar project={project} />)
+  it('shows the live button and the rights note on a professional project with no code link', () => {
+    render(<CaseStudySidebar project={{ ...project, type: 'professional' }} />)
     expect(screen.getByRole('link', { name: /visit live site/i })).toHaveAttribute('href', 'https://example.com')
     expect(screen.queryByRole('link', { name: /view source/i })).toBeNull()
     expect(screen.getByText(/do not own the rights/i)).toBeInTheDocument()
+  })
+
+  it('leaves the rights note off a personal project, whose code is the owner\'s even when private', () => {
+    render(<CaseStudySidebar project={project} />)
+    expect(screen.getByRole('link', { name: /visit live site/i })).toHaveAttribute('href', 'https://example.com')
+    expect(screen.queryByText(/do not own the rights/i)).toBeNull()
   })
 })

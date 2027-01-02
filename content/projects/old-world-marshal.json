@@ -1,0 +1,51 @@
+{
+  "slug": "old-world-marshal",
+  "name": "Old World Marshal",
+  "type": "personal",
+  "status": "Live",
+  "featured": true,
+  "order": 1,
+  "description": "A passion project and free community tool for Warhammer: The Old World, a tabletop wargame where players battle with armies of miniatures. It helps them plan an army, then keeps the rules they need on their phone as they play.",
+  "techStack": {
+    "frontend": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Vite"
+    ],
+    "backend": [],
+    "other": [
+      "PWA",
+      "IndexedDB",
+      "Vitest",
+      "Playwright",
+      "GitHub Actions",
+      "Vercel"
+    ]
+  },
+  "liveUrl": "https://oldworldmarshal.dev/about/",
+  "githubUrl": null,
+  "image": {
+    "src": "/projects/old-world-marshal/old-world-marshal-war-table.webp",
+    "alt": "Old World Marshal: three phones showing an army list, a unit card with its saves and attacks, and the combat phase, standing over a tabletop battlefield with two armies of unit blocks, woods, a river, a hill and dice.",
+    "width": 2400,
+    "height": 1240,
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAwAgCdASoQAAgAA4BaJYwCdAYuvwQ/0s7JeAD+8by7NGyHYi+dWtm5m7nFbe8Vb/bgMdYWKJ1jZiJLf7AvOr19d2M2OCeQWnxmExfq1MPqgAAA",
+    "note": "Image created with AI. The phone screens are real screenshots of the app."
+  },
+  "overview": "Warhammer: The Old World is a tabletop wargame played with armies of miniatures made by [Games Workshop](https://www.warhammer.com/en-US/home). Before a game, each player builds an army to a points budget, a bit like drafting a team under a salary cap. Every unit they choose comes with its own stats, equipment and rules, and most of those are spread across several different sources.\n\n[Old World Marshal](https://oldworldmarshal.dev/about/) is a project I built for the community around the game, and it puts all of that in one place. Players build an army in the app from the models they have, and it gives them one card per unit with all of the numbers already worked out. It's free, there's nothing to sign up for, and it installs to a phone's home screen.\n\nI originally built it for myself and my gaming group, and it has grown organically from there. The last week of 2026 had more than 50 unique users, and players are starting to choose it as an alternative to tools that have already been around for years.",
+  "challenge": "The Old World has a lot of rules, and the ones that matter for a single dice roll are often spread across multiple sources. That repeats for every unit in a player's army, and again for their opponent's. New players have to hold all of it in their heads while also finding their way through each phase of the game. The learning curve is steep, and it can be overwhelming.\n\nThere are already good apps for building an army, and I used them. But they either solve the problem that comes before the game, choosing units and staying inside the points budget, or they are built around high-level competitive play. Once a game started, I was on my own. I still had to keep track of what every one of my units could do, and remember the small things that change a roll, like the extra protection a shield gives or a +1 to a stat from an item a unit carries. Those were the things I kept forgetting, and no app was helping me with them.",
+  "solution": "The app gathers information from all of the sources and shows it together in a way that no other app does. Each unit's card shows its final stats with every bonus already applied, and lists what went into them. I do this by parsing the rules text for keywords, extracting the values attached to them, and combining the results on the unit card. The same list can also be read by game phase, so a player sees which units can act when, in what order, and with what numbers.\n\nThere is no backend. Lists are kept in IndexedDB on the player's device, and the app opens and works offline.\n\nThe rules logic is plain TypeScript and JSON with no React or browser code in it, so it can be unit tested on its own, and the browser tests cover the app at phone size, including installing it and using it offline.",
+  "keyTakeaways": [
+    "Every list builder has the same units and the same points. Where this one pulls ahead is ergonomics: how few taps it takes to find an item, where the buttons sit, how a long list is navigated. Those are the problems I solve at work, and here they became the product.",
+    "More than 50 players used it in the last week of 2026, six weeks after the first commit and with no promotion from me. They keep coming back, and some have switched from tools that have been around for years. In a niche hobby, that is the clearest signal I've had that people will move for better design.",
+    "Having no backend was a product decision before it was a technical one. With nothing to host it can stay free with no account and no player data for me to store or lose, and with everything on the device it opens instantly and works in a basement with no signal."
+  ],
+  "sections": [
+    {
+      "heading": "Credits",
+      "body": "Old World Marshal is an unofficial fan tool, not connected with Games Workshop. It started as an improved game view for lists made in [Old World Builder](https://github.com/nthiebes/old-world-builder) by Nico Thiebes, and its army data began as a copy of that project's ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The unit symbols, also in the image above, are from [game-icons.net](https://game-icons.net) by Lorc, Delapouite, Skoll and Caro Asercion ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))."
+    }
+  ],
+  "updatedAt": "2027-01-01T21:46:12.000Z"
+}

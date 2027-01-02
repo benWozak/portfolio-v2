@@ -47,7 +47,7 @@ export function CaseStudySidebar({ project, className }: { project: Project; cla
       <ProjectLinks
         liveUrl={project.liveUrl}
         githubUrl={project.githubUrl}
-        showRightsNote
+        showRightsNote={project.type === "professional"}
         className="border-t border-gray-200 pt-4 dark:border-gray-700"
       />
     </aside>

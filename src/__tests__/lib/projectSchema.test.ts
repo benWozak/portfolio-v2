@@ -46,6 +46,12 @@ describe('parseProject', () => {
     expect(p.updatedAt).toBe('2026-01-01T00:00:00.000Z')
   })
 
+  it('keeps an image note when present and leaves it out otherwise', () => {
+    const p = parseProject({ ...valid, image: { ...valid.image, note: 'Image created with AI.' } }, 'x')
+    expect(p.image.note).toBe('Image created with AI.')
+    expect(parseProject(valid, 'x').image).not.toHaveProperty('note')
+  })
+
   it.each([
     ['non-object', 'nope'],
     ['bad type', { ...valid, type: 'desktop' }],
@@ -61,6 +67,8 @@ describe('parseProject', () => {
     ['image src outside slug folder', { ...valid, image: { ...valid.image, src: '/other/demo.png' } }],
     ['image blur not a data URI', { ...valid, image: { ...valid.image, blurDataURL: 'nope' } }],
     ['image width zero', { ...valid, image: { ...valid.image, width: 0 } }],
+    ['empty image note', { ...valid, image: { ...valid.image, note: ' ' } }],
+    ['image note not a string', { ...valid, image: { ...valid.image, note: true } }],
     ['keyTakeaways as string', { ...valid, keyTakeaways: 'one' }],
     ['relative liveUrl', { ...valid, liveUrl: '/relative' }],
     ['section without body', { ...valid, sections: [{ heading: 'h', body: '' }] }],

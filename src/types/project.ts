@@ -22,6 +22,8 @@ export interface ProjectImage {
   height: number
   /** Tiny webp data URI for next/image placeholder="blur" */
   blurDataURL: string
+  /** Plain text shown in small print under the image on the project page, such as how the image was made. */
+  note?: string
 }
 
 export interface ProjectSection {

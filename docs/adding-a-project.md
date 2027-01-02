@@ -11,7 +11,7 @@ runs `content:check` first, so a broken file fails the deploy rather than shippi
 2. Paste the two printed lines into `content/projects/index.ts`: the `import` at the top, the entry inside `projectFiles`.
 3. Fill in the empty fields in `content/projects/my-app.json` (schema below). The skeleton
    has one empty takeaway on purpose: `content:check` refuses empty strings, so it cannot be
-   forgotten. Also check the defaults the script picks: `type: "personal"`, `status: "Prototype"`, `featured: false`, `order: 99`, `githubUrl: null` (which shows the rights note).
+   forgotten. Also check the defaults the script picks: `type: "personal"`, `status: "Prototype"`, `featured: false`, `order: 99`, `githubUrl: null` (on a professional project this shows the rights note).
 4. `npm run content:check` must pass.
 5. `npm run dev` and open `/projects/my-app`.
 
@@ -27,8 +27,9 @@ runs `content:check` first, so a broken file fails the deploy rather than shippi
 | `order` | integer | Lower first, within the type. |
 | `description` | string | One or two plain sentences; cards and the meta description. No Markdown. |
 | `techStack.frontend/backend/other` | string[] | Chips. The detail page merges the three lists and de-duplicates. |
-| `liveUrl`, `githubUrl` | string \| null | Absolute http(s) URLs. `githubUrl: null` shows the "I do not own the rights" note. |
+| `liveUrl`, `githubUrl` | string \| null | Absolute http(s) URLs. `githubUrl: null` shows the "I do not own the rights" note on professional projects, and nothing on personal ones. |
 | `image` | object | Written by the script. `alt` is required and also feeds `og:image:alt`; describe the screenshot. |
+| `image.note` | string (optional) | Plain text in small print under the image on the project page, with an info icon. Use it to say how the image was made, such as with AI. Added by hand; no Markdown. |
 | `overview`, `challenge`, `solution` | string (Markdown) | Paragraphs separated by blank lines. Links, bold, code, lists and tables allowed. |
 | `keyTakeaways` | string[] (inline Markdown) | At least one. One idea per item. Rendered inside a list item, so no paragraphs or headings. |
 | `sections` | `[{ heading, body }]` (optional) | Extra Markdown sections after Key Takeaways. Use distinct headings. |
